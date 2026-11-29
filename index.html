@@ -1177,6 +1177,25 @@
   [data-theme="dark"] #revInput { background: #262220; }
   #revInput:focus { outline: none; border-color: var(--accent); }
   #revInput[hidden] { display: none; }
+  /* 한 줄평은 안 써도 된다는 안내 — 태블릿에서도 눈에 띄게 (2026-11-29 은비 님 요청) */
+  .rev-label {
+    display: flex;
+    align-items: center;
+    gap: .4em;
+    margin: 2px 0 0;
+    font-size: .78rem;
+    font-weight: 750;
+    color: var(--soft);
+  }
+  .rev-label b {
+    font-weight: 850;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-radius: 999px;
+    padding: .1em .5em;
+    white-space: nowrap;
+  }
+  .rev-label[hidden] { display: none; }
   /* ⭐ 완독·평점을 남기면 은호 +10 XP (2026-11-19 은비 님 요청) */
   .bk-xp {
     margin: 0;
@@ -9825,7 +9844,8 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       <div class="stars" id="bkStars" role="group" aria-label="별점 1점에서 5점"></div>
       <span class="rate-val" id="bkRateVal">—</span>
     </div>
-    <input id="revInput" type="text" maxlength="80" placeholder="한 줄평을 남겨 보세요" aria-label="한 줄평">
+    <label class="rev-label" id="revLabel" for="revInput">한 줄평 <b>(안 써도 돼요)</b></label>
+    <input id="revInput" type="text" maxlength="80" placeholder="한 줄평을 남겨 보세요" aria-label="한 줄평 (안 써도 돼요)">
     <p class="bk-xp" id="bkXpHint">⭐ 별점이나 한 줄평을 남기면 은호 +10 XP</p>
 
     <div class="sheet-foot">
@@ -13403,6 +13423,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   var bkStars = document.getElementById("bkStars");
   var bkRateVal = document.getElementById("bkRateVal");
   var revInput = document.getElementById("revInput");
+  var revLabel = document.getElementById("revLabel");
   var revCnt = document.getElementById("revCnt");
   var bkXpHint = document.getElementById("bkXpHint");
   var bkSeg = bookModal.querySelectorAll(".seg-btn");
@@ -13446,6 +13467,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     var done = bkAnswer === "done";
     rateRow.hidden = !done;
     revInput.hidden = !done;
+    if (revLabel) revLabel.hidden = !done;
     revCnt.hidden = !done;
     if (bkXpHint) {
       bkXpHint.hidden = !done;
@@ -13571,7 +13593,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     b.addEventListener("click", function () {
       bkAnswer = b.getAttribute("data-ans");
       paintSeg();
-      if (bkAnswer === "done") { try { revInput.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
+      /* 2026-11-29 — ‘다 읽었어요’를 눌러도 한 줄평 칸에 키보드가 자동으로 뜨지 않게 초점을 옮기지 않는다 */
     });
   });
   revInput.addEventListener("input", function () {
