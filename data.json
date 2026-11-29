@@ -273,13 +273,14 @@
   }
  ],
  "books": {
-  "due": "2026-12-08",
+  "due": "2026-12-13",
   "items": [
-   "수상한 이웃집 시노다 1: 똑똑! 옆집 여우인데요",
-   "수상한 이웃집 시노다 2: 서랍 속 세계로 떨어졌다!",
-   "읽으면 수학천재가 되는 만화책 초등 B",
-   "허생전",
-   "홍길동전"
+   "조선소녀탐정록 1",
+   "마이 가디언 4",
+   "시험이 사라진 학교",
+   "건방이의 초강력 수련기 season II 3",
+   "건방이의 초강력 수련기 season II 5",
+   "탐정 칸: 부리부리단의 습격"
   ]
  },
  "shelfBooks": [
@@ -319,14 +320,14 @@
    "author": "도미야스 요코",
    "publisher": "다산어린이",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은비 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-11-29 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/b7d21f4.jpg",
    "desc": "여우 가족 시노다네가 사는 수상한 이웃집 이야기. 도미야스 요코 글·오바 켄야 그림·송지현 옮김, 208쪽",
    "doneYear": "",
-   "due": "2026-12-08"
+   "due": ""
   },
   {
    "id": "b9e42c8",
@@ -334,14 +335,14 @@
    "author": "도미야스 요코",
    "publisher": "다산어린이",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은비 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-11-29 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/b9e42c8.jpg",
    "desc": "시노다네 서랍 속 세계로 떨어지며 벌어지는 모험, 시리즈 2권(328쪽)",
    "doneYear": "",
-   "due": "2026-12-08"
+   "due": ""
   },
   {
    "id": "be50f24",
@@ -349,14 +350,14 @@
    "author": "Team. StoryG",
    "publisher": "올드스테어즈",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은비 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-11-29 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/be50f24.jpg",
    "desc": "수학이 왜 필요한지부터 만화로 풀어내는 초등 수학 학습만화, 초등 B권",
    "doneYear": "",
-   "due": "2026-12-08"
+   "due": ""
   },
   {
    "id": "b4904c0",
@@ -619,14 +620,14 @@
    "author": "최나미",
    "publisher": "웅진주니어",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은비 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-11-29 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/b3a75d1.jpg",
    "desc": "박지원의 「허생전」을 어린이 눈높이로 다시 쓴 「재미만만 우리고전」 4권(최나미 글·이경국 그림, 102쪽)",
    "doneYear": "",
-   "due": "2026-12-08"
+   "due": ""
   },
   {
    "id": "b8761e3",
@@ -634,14 +635,14 @@
    "author": "권순긍",
    "publisher": "휴머니스트",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은비 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-11-29 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/b8761e3.jpg",
    "desc": "초등 교과서 속 고전 「홍길동전」 온작품을 아이들 눈높이로 엮은 ‘초고온’ 시리즈 1권(권순긍 글·김선배 그림, 휴머니스트 2021, 104쪽)",
    "doneYear": "",
-   "due": "2026-12-08"
+   "due": ""
   },
   {
    "id": "b678a13",
@@ -777,6 +778,96 @@
    "desc": "물·전기·인터넷이 어떻게 작동하는지 만화로 풀어낸 그래픽 논픽션",
    "doneYear": "",
    "due": ""
+  },
+  {
+   "id": "505d379",
+   "title": "조선소녀탐정록 1",
+   "author": "신은경",
+   "publisher": "이지북",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/505d379.jpg",
+   "desc": "조선 시대 왈가닥 소녀 탐정 홍조이의 탄생과 검은 말 도적단 사건 — 신은경 글·여나라 그림, 이지북 2021, 176쪽(책 읽는 샤미 2권)",
+   "doneYear": "",
+   "due": "2026-12-13"
+  },
+  {
+   "id": "bbf6099",
+   "title": "마이 가디언 4: 말의 무게",
+   "author": "이재문",
+   "publisher": "이지북",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/bbf6099.jpg",
+   "desc": "가짜 뉴스와 사이버불링으로 흔들리는 교실을 그린 마이 가디언 4권 — 이재문 글·무디 그림, 이지북 2026, 232쪽(책 읽는 샤미 60권)",
+   "doneYear": "",
+   "due": "2026-12-13"
+  },
+  {
+   "id": "0033b6a",
+   "title": "시험이 사라진 학교",
+   "author": "소향·김이환·윤자영·정명섭",
+   "publisher": "마름모",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/0033b6a.jpg",
+   "desc": "시험이 사라진 학교를 그린 4인 앤솔러지 — 소향·김이환·윤자영·정명섭, 마름모 2023, 212쪽",
+   "doneYear": "",
+   "due": "2026-12-13"
+  },
+  {
+   "id": "0366e2c",
+   "title": "건방이의 초강력 수련기 season II 3: 심해의 괴물",
+   "author": "천효정",
+   "publisher": "비룡소",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/0366e2c.jpg",
+   "desc": "국내 최초 어린이 무협 동화, 시즌2 3권 '심해의 괴물' — 천효정 글·이정태 그림, 비룡소 2021, 220쪽",
+   "doneYear": "",
+   "due": "2026-12-13"
+  },
+  {
+   "id": "1c123f5",
+   "title": "건방이의 초강력 수련기 season II 5: 피의 계곡",
+   "author": "천효정",
+   "publisher": "비룡소",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/1c123f5.jpg",
+   "desc": "건방이 시즌2 마지막 이야기 '피의 계곡' — 천효정 글·이정태 그림, 비룡소 2023, 320쪽",
+   "doneYear": "",
+   "due": "2026-12-13"
+  },
+  {
+   "id": "d047b8c",
+   "title": "탐정 칸: 부리부리단의 습격",
+   "author": "하민석",
+   "publisher": "창비",
+   "who": "kid",
+   "status": "loan",
+   "statusLabel": "대출 중",
+   "statusFull": "대출 중 (은호 대출)",
+   "tag": "",
+   "cover": "covers/d047b8c.jpg",
+   "desc": "어린이 명탐정 칸과 범죄 조직 부리부리단의 대결을 그린 명랑 추리만화 — 하민석 글·그림, 창비 2022, 336쪽",
+   "doneYear": "",
+   "due": "2026-12-13"
   }
  ],
  "study": {
