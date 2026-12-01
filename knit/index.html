@@ -463,34 +463,35 @@ function parseGauge(text) {
   return { sts: Number(m[1]), rows: Number(m[2]), needle: n ? n[1] + 'mm' : '' };
 }
 function parseYarnAmounts(y) {
-  const text = [y.lengthWeight, y.amount].filter(Boolean).join(' / ');
-  let g = null, m = null;
-  const gm = text.match(/([\d,]+(?:\.\d+)?)\s*g/gi) || [];
-  const mm = text.match(/([\d,]+(?:\.\d+)?)\s*m\b/gi) || [];
-  const lastVal = (arr) => arr.length ? num(arr[arr.length - 1]) : null;
-  // "총 520g / 1,600m" 처럼 총량이 뒤에 오면 그 값을 우선
+  const lenText = String(y.lengthWeight || '');
+  const amtText = String(y.amount || '');
+  const text = [lenText, amtText].filter(Boolean).join(' / ');
+  const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
+
+  /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m", "1볼 100g / 230m") */
+  const ug = lenText.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,8}([\d,]+(?:\.\d+)?)\s*g/i);
+  const um = lenText.match(/(?:콘당|볼당|1\s*볼|1\s*콘)[^]{0,28}?(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
+  const unitG = ug ? num(ug[1]) : (spec ? spec.g : null);
+  const unitM = um ? num(um[1]) : (spec && unitG ? Math.round((unitG / spec.g) * spec.m) : null);
+
+  /* 총량 표기("총 520g / 1,600m")가 있으면 그 값을 먼저 */
   const totG = text.match(/총\s*([\d,]+(?:\.\d+)?)\s*g/i);
   const totM = text.match(/총\s*([\d,]+(?:\.\d+)?)\s*m/i);
-  g = totG ? num(totG[1]) : lastVal(gm);
-  m = totM ? num(totM[1]) : lastVal(mm);
-  const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
-  /* 수량 칸이 "2볼"처럼 개수만 있으면 실 스펙으로 총량을 계산 (대략/약 표기는 제외) */
-  if (spec && (!g || !m) && !/대략|약|쯤/.test(text)) {
-    const cm = text.match(/(\d+)\s*(볼|콘|타래|개)/);
-    if (cm) {
-      const count = Number(cm[1]);
-      if (!g) g = count * spec.g;
-      if (!m) m = count * spec.m;
-    }
+  let g = totG ? num(totG[1]) : null;
+  let m = totM ? num(totM[1]) : null;
+
+  /* 수량 칸의 개수("2볼", "3콘") × 1볼/1콘 스펙 — "대략"이 붙으면 계산하지 않는다 */
+  const cnt = amtText.match(/(\d+)\s*(볼|콘|타래|개)/);
+  const approx = /대략|약|쯤|정도/.test(amtText);
+  if (cnt && !approx) {
+    const c = Number(cnt[1]);
+    if (!g && unitG) g = c * unitG;
+    if (!m && unitM) m = c * unitM;
   }
-  if (!m && spec && g) m = Math.round(g / spec.g * spec.m);
-  if (!g && spec && m) g = Math.round(m / spec.m * spec.g);
-  /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m") — 볼 수 계산에 쓴다 */
-  const ug = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,6}([\d,]+(?:\.\d+)?)\s*g/i);
-  const um = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)[^]{0,26}?(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
-  const unitG = ug ? num(ug[1]) : (spec ? spec.g : null);
-  const unitM = um ? num(um[1]) : (spec && unitG ? Math.round(unitG / spec.g * spec.m) : null);
-  const unitLabel = /콘/.test(text + (y.name || '')) ? '콘' : '볼';
+  if (!m && g && unitG && unitM) m = Math.round((g / unitG) * unitM);
+  if (!g && m && unitG && unitM) g = Math.round((m / unitM) * unitG);
+
+  const unitLabel = /콘/.test(lenText + amtText + (y.name || '')) ? '콘' : '볼';
   return { g, m, spec, unitG, unitM, unitLabel };
 }
 
