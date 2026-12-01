@@ -737,8 +737,9 @@ function renderMatchResult() {
       <p class="tiny" style="margin:0 0 6px;color:#7A6634"><b>${esc(m.y.name)}</b> · 100g당 ${f1(m.y.mPer100g)}m ${m.y.m ? '· 총 ' + fmt(m.y.m) + 'm' : ''} ${m.y.fiber ? '· ' + esc(m.y.fiber) : ''}</p>
       <p class="tiny" style="margin:0;color:#7A6634">${m.mySts ? `내 게이지 10cm ${m.mySts}코 기준으로 비교했어요.` : '게이지를 안 넣어서 실 굵기와 소요량만 비교했어요.'}</p>
     </div>`;
-  const good = list.filter((r) => r.classGap <= 1 && (r.stsDiff == null || Math.abs(r.stsDiff) <= 8));
-  const rest = list.filter((r) => !good.includes(r));
+  /* 묶음은 ‘실 굵기’로 — 내 손 게이지 차이는 태그로 알려 주고 계산기에서 조정한다 */
+  const good = list.filter((r) => r.classGap <= 1);
+  const rest = list.filter((r) => r.classGap > 1);
   const item = (r) => {
     const p = r.p;
     const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
@@ -764,8 +765,8 @@ function renderMatchResult() {
     </article>`;
   };
   box.innerHTML = head
-    + (good.length ? `<div class="sec-head" style="margin:14px 2px 8px"><h2 style="font-size:15px">게이지·굵기가 맞는 도안</h2><span class="hint">${good.length}개</span></div>` + good.map(item).join('') : '')
-    + (rest.length ? `<div class="sec-head" style="margin:16px 2px 8px"><h2 style="font-size:15px">참고 · 조건이 다른 도안</h2><span class="hint">${rest.length}개</span></div>` + rest.slice(0, 6).map(item).join('') : '');
+    + (good.length ? `<div class="sec-head" style="margin:14px 2px 8px"><h2 style="font-size:15px">이 실로 뜰 수 있는 도안</h2><span class="hint">${good.length}개</span></div>` + good.map(item).join('') : '')
+    + (rest.length ? `<div class="sec-head" style="margin:16px 2px 8px"><h2 style="font-size:15px">실 굵기가 다른 도안</h2><span class="hint">${rest.length}개</span></div>` + rest.slice(0, 6).map(item).join('') : '');
 }
 
 /* ---------- 계산기 ---------- */
