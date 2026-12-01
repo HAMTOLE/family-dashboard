@@ -260,6 +260,17 @@ var LS_WHO = "familyChat.who.v1";
 var LS_CACHE = "familyChat.cache.v1";
 var LS_TIP = "familyChat.tip.v1";
 var POLL_MS = 15000;
+/* 🔑 나중에 Worker 에 X-Chat-Key 잠금을 넣고 싶을 때 쓰는 자리.
+   지금은 비어 있어서 아무 것도 보내지 않는다(대시보드 /mailbox 와 똑같이 키 없이 열린다).
+   켜는 날: Worker 에서 CHAT_KEY 를 확인하게 고친 뒤 이 값을 그 키로 바꾸면
+   아래 두 요청에 X-Chat-Key 헤더가 붙는다. 키를 이 공개 저장소에 적어 두지 않으려면
+   그때 기기에서 한 번 입력받아 localStorage(familyChat.key.v1)에 두는 방식으로 바꿀 것. */
+var CHAT_KEY = "";
+function apiHeaders(extra) {
+  var h = extra || {};
+  if (CHAT_KEY) h["X-Chat-Key"] = CHAT_KEY;
+  return h;
+}
 var WHO = {
   "은호": { cls: "w-e", face: "🧢" },
   "엄마": { cls: "w-m", face: "🌷" },
@@ -433,7 +444,7 @@ function loadCache() {
 
 function pull() {
   if (!me) return Promise.resolve(false);
-  return fetch(API + "/mailbox", { method: "GET", cache: "no-store" })
+  return fetch(API + "/mailbox", { method: "GET", cache: "no-store", headers: apiHeaders() })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (data) {
       if (!data || data.ok !== true || !Array.isArray(data.items)) throw new Error("bad");
@@ -488,7 +499,7 @@ function send() {
   sending = true;
   fetch(API + "/mailbox", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: apiHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({
       title: body.length > 30 ? body.slice(0, 30) + "…" : body,
       content: body,
