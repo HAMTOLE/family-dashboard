@@ -639,7 +639,7 @@ function renderStudio() {
             <button data-savestep="${p.id}">+</button>
           </div>` : `<button class="chip plain" data-addstep="${p.id}" style="margin-top:6px">+ 단계 추가</button>`}
       </div>
-      ${photos.length ? `<div class="gallery">${photos.slice(-4).map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}
+      ${photos.length ? `<div class="gallery">${photos.slice(-4).map((ph) => `<img src="${esc(ph && ph.url ? ph.url : ph)}" alt="">`).join('')}</div>` : ''}
       <div class="row-btns">
         <button class="btn" data-photo="${p.id}">사진 추가</button>
         <button class="btn" data-gauge="${p.id}">게이지·사이즈</button>
