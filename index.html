@@ -6238,6 +6238,107 @@
     background: #E4F5EB; border: 1.6px solid #5FA568; border-radius: 5px; padding: 0 .34em;
   }
 
+  /* ---------- 💬 가족 대화방 (2026-12-01 · 예전 은호 우체통 자리) ---------- */
+  .sheet.chat-sheet {
+    width: min(720px, 95vw); height: min(86vh, 860px); max-height: 92vh;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .chat-who { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .chat-who-lb { font-size: clamp(.72rem, .78vw, .84rem); font-weight: 900; color: var(--g-soft); }
+  .chat-who-b {
+    appearance: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .3em;
+    padding: .26em .6em;
+    border: 2px solid var(--g-line); border-radius: 999px;
+    background: var(--g-cream); color: #5B4632;
+    font: inherit; font-size: clamp(.78rem, .86vw, .92rem); font-weight: 850; letter-spacing: -.02em;
+    box-shadow: var(--g-shadow-sm);
+    transition: background .15s ease, transform .1s ease;
+  }
+  .chat-who-b.on { background: linear-gradient(180deg, #FFE9A8 0%, #F6D584 100%); color: #4A3110; }
+  .chat-who-b:active { transform: translateY(1px); }
+  [data-theme="dark"] .chat-who-b { color: #E7EEF7; }
+  [data-theme="dark"] .chat-who-b.on { color: #2B2214; }
+  .chat-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    padding: 9px 7px;
+    border: 2px solid var(--g-line); border-radius: 10px;
+    background-color: #E9F5E1;
+    background-image: radial-gradient(circle at 50% 50%, rgba(46, 84, 40, .09) 1px, transparent 1.6px);
+    background-size: 10px 10px;
+    box-shadow: inset 0 0 0 3px rgba(255, 253, 244, .55);
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-theme="dark"] .chat-scroll {
+    background-color: #25342B;
+    background-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, .28) 1px, transparent 1.6px);
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .28);
+  }
+  .chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .chat-list:empty::after {
+    content: "아직 이야기가 없어요. 첫 말풍선을 남겨 보세요!";
+    display: block; padding: 12px 4px; text-align: center;
+    font-size: clamp(.86rem, .92vw, .98rem); font-weight: 800; color: #4E6B45;
+  }
+  [data-theme="dark"] .chat-list:empty::after { color: #A9C4A2; }
+  .chat-day {
+    list-style: none; margin: 1px 0; display: flex; align-items: center; gap: 8px;
+    font-size: clamp(.64rem, .7vw, .76rem); font-weight: 900; color: #46633D;
+  }
+  [data-theme="dark"] .chat-day { color: #A9C4A2; }
+  .chat-day::before, .chat-day::after { content: ""; flex: 1 1 auto; height: 2px; border-radius: 2px; background: rgba(55, 75, 98, .16); }
+  .chat-msg { display: flex; align-items: flex-start; gap: 7px; }
+  .chat-msg.e { flex-direction: row-reverse; }
+  .chat-face {
+    flex: none; width: clamp(26px, 2.6vw, 34px); height: clamp(26px, 2.6vw, 34px);
+    display: grid; place-items: center;
+    border: 2px solid var(--g-line); border-radius: 8px;
+    background: var(--g-cream); box-shadow: var(--g-shadow-sm);
+    font-size: clamp(15px, 1.5vw, 20px); line-height: 1;
+  }
+  .chat-body { display: flex; flex-direction: column; gap: 3px; max-width: min(78%, 460px); min-width: 0; }
+  .chat-msg.e .chat-body { align-items: flex-end; }
+  .chat-name { font-size: clamp(.68rem, .74vw, .8rem); font-weight: 900; color: #3F5A37; padding: 0 3px; }
+  [data-theme="dark"] .chat-name { color: #C3D8BC; }
+  .chat-bubble {
+    padding: .5em .72em;
+    border: 2px solid var(--g-line); border-radius: 12px 12px 12px 3px;
+    background: #FFFFFF; color: var(--g-text);
+    font-size: clamp(.96rem, 1.02vw, 1.1rem); font-weight: 700; line-height: 1.5;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    box-shadow: var(--g-shadow-sm);
+  }
+  .chat-msg.e .chat-bubble { border-radius: 12px 12px 3px 12px; background: #FBF2C6; border-color: #B98F32; }
+  .chat-msg.m .chat-bubble { background: #FBE4EF; border-color: #BA7B9C; }
+  .chat-msg.d .chat-bubble { background: #DEEDFB; border-color: #6B98C0; }
+  [data-theme="dark"] .chat-msg.e .chat-bubble { background: #4A4230; border-color: #C9A33F; }
+  [data-theme="dark"] .chat-msg.m .chat-bubble { background: #4A3341; border-color: #B98AA6; }
+  [data-theme="dark"] .chat-msg.d .chat-bubble { background: #2E3F55; border-color: #8FB3D6; }
+  .chat-at { font-size: clamp(.64rem, .7vw, .76rem); font-weight: 800; color: #54704B; padding: 0 3px; }
+  [data-theme="dark"] .chat-at { color: #A9C4A2; }
+  .chat-del {
+    flex: none; cursor: pointer; border: 0; background: none;
+    color: var(--g-faint); font-size: .95rem; font-weight: 900; line-height: 1;
+    padding: 2px 3px; opacity: .5;
+  }
+  .chat-del:hover { opacity: 1; color: #D2737B; }
+  .chat-stamp { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chat-stamp button {
+    appearance: none; cursor: pointer;
+    width: clamp(30px, 3vw, 38px); height: clamp(30px, 3vw, 38px);
+    display: grid; place-items: center;
+    border: 2px solid var(--g-line); border-radius: 8px;
+    background: var(--g-cream); box-shadow: var(--g-shadow-sm);
+    font-size: clamp(15px, 1.5vw, 19px); line-height: 1;
+  }
+  .chat-stamp button:active { transform: translateY(1px); }
+  .chat-compose { display: flex; flex-direction: column; gap: 6px; }
+  .chat-compose textarea { min-height: 54px; resize: none; }
+  @media (max-width: 620px) {
+    .sheet.chat-sheet { width: 96vw; height: 88vh; padding: 10px; gap: 6px; }
+    .chat-body { max-width: 82%; }
+  }
+
   /* ---------- 3) 급식 · 노션 저장 표시 ---------- */
   .lunch-sync {
     display: inline-flex; align-items: center; gap: .34em;
@@ -8860,9 +8961,9 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
           <button class="tool jsFs" id="fsBtn" type="button" aria-label="전체 화면 전환">
             <span class="ico">⛶</span><span class="lbl">전체</span>
           </button>
-          <!-- 📮 은호 우체통: 하고 싶은 말·건의를 모아 두는 곳 -->
-          <button class="tool jsMail" id="mailBtn" type="button" aria-label="은호 우체통 열기">
-            <span class="ico" data-px="mail" aria-hidden="true"></span><span class="lbl">우체통</span><span class="mail-badge" id="mailBadge" hidden>0</span>
+          <!-- 💬 가족 대화방: 은호·엄마·아빠가 말풍선으로 이야기하는 곳 -->
+          <button class="tool jsMail" id="mailBtn" type="button" aria-label="가족 대화방 열기">
+            <span class="ico" data-px="mail" aria-hidden="true"></span><span class="lbl">대화방</span><span class="mail-badge" id="mailBadge" hidden>0</span>
           </button>
         </div>
       </div>
@@ -9766,32 +9867,32 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   </div>
 </div>
 
-<!-- 📮 은호 우체통 -->
+<!-- 💬 가족 대화방 (2026-12-01 — 예전 은호 우체통 자리를 말풍선 대화방으로) -->
 <div class="modal" id="mailModal" hidden>
-  <div class="sheet mail-sheet" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+  <div class="sheet mail-sheet chat-sheet" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
     <div class="sheet-head">
       <span class="mail-ic" data-px="mail" aria-hidden="true"></span>
-      <h3 id="mailTitle">은호 우체통</h3>
+      <h3 id="mailTitle">가족 대화방</h3>
       <button class="bk-x" id="mailX" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="mail-sub" id="mailSub">하고 싶은 말이나 바라는 점을 편하게 적어 주세요</p>
-    <div class="mail-tabs" role="tablist" aria-label="우체통 보기">
-      <button class="mail-tab on" id="mailTabWrite" type="button" role="tab" aria-selected="true" aria-controls="mailPaneWrite">✏️ 편지 쓰기</button>
-      <button class="mail-tab" id="mailTabAll" type="button" role="tab" aria-selected="false" aria-controls="mailPaneAll">📮 편지 모아보기 <span class="num" id="mailTabNum">0</span></button>
+    <p class="mail-sub" id="mailSub">은호 · 엄마 · 아빠가 말풍선으로 이야기해요</p>
+    <div class="chat-who" id="chatWho" role="group" aria-label="내 이름 고르기">
+      <span class="chat-who-lb">나는</span>
+      <button class="chat-who-b" type="button" data-who="은호" aria-pressed="false">🧢 은호</button>
+      <button class="chat-who-b" type="button" data-who="엄마" aria-pressed="false">🌷 엄마</button>
+      <button class="chat-who-b" type="button" data-who="아빠" aria-pressed="false">🌿 아빠</button>
     </div>
-
-    <div class="mail-pane" id="mailPaneWrite">
-      <textarea id="mailText" maxlength="300" placeholder="예: 주말에 자전거 타러 가고 싶어요"></textarea>
+    <div class="chat-scroll" id="chatScroll">
+      <ul class="chat-list" id="mailList"></ul>
+    </div>
+    <div class="chat-stamp" id="chatStamp" role="group" aria-label="이모지 넣기"></div>
+    <div class="chat-compose">
+      <textarea id="mailText" maxlength="300" rows="2" placeholder="하고 싶은 말을 적어 주세요"></textarea>
       <div class="mail-foot">
         <span class="mail-cnt" id="mailCnt">0 / 300</span>
         <span class="mail-msg" id="mailMsg" role="status" aria-live="polite"></span>
         <button class="btn primary" id="mailSend" type="button">보내기</button>
       </div>
-    </div>
-
-    <div class="mail-pane all" id="mailPaneAll" hidden>
-      <ul class="mail-list all" id="mailList"></ul>
-      <div class="mail-foot-note"><span class="tag">노션</span><span>「가족 대시보드 우체통」과 같은 기록으로 쌓여요 · 날짜별로 모아 볼 수 있어요</span></div>
     </div>
   </div>
 </div>
@@ -12930,7 +13031,13 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       if (Array.isArray(arr)) {
         arr.forEach(function (m) {
           if (!m || typeof m !== "object" || !m.text) return;
-          out.push({ id: String(m.id || ("n" + Math.random())).slice(0, 30), text: String(m.text).slice(0, 300), at: Number(m.at) || Date.now(), read: !!m.read });
+          out.push({
+            id: String(m.id || ("n" + Math.random())).slice(0, 30),
+            text: String(m.text).slice(0, 300),
+            at: Number(m.at) || Date.now(),
+            read: !!m.read,
+            author: (m.author === "엄마" || m.author === "아빠") ? m.author : "은호"
+          });
         });
       }
     } catch (err) { /* 무시 */ }
@@ -12977,7 +13084,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   function rebuildMailbox() {
     var out = [];
     localMail.forEach(function (m) {
-      out.push({ id: m.id, text: m.text, at: m.at, read: !!m.read, local: true });
+      out.push({ id: m.id, text: m.text, at: m.at, read: !!m.read, local: true, author: m.author || "은호" });
     });
     var rows = (DATA && Array.isArray(DATA.notionMailbox)) ? DATA.notionMailbox : [];
     rows.forEach(function (n) {
@@ -12987,9 +13094,14 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       var nid = String(n.id || "").slice(0, 60);
       var st = (nid && mailNotionState[nid]) || {};
       if (st.deleted) return;
-      var cand = { id: "n-" + (nid || ("x" + Math.random())), notionId: nid, text: text, at: mailAtOf(n), read: !!st.read, fromNotion: true };
+      var nAuthor = (n.author === "엄마" || n.author === "아빠") ? n.author : "은호";
+      var cand = { id: "n-" + (nid || ("x" + Math.random())), notionId: nid, text: text, at: mailAtOf(n), read: !!st.read, fromNotion: true, author: nAuthor };
       for (var i = 0; i < out.length; i++) {
-        if (mailSame(out[i], cand)) { out[i].notionId = nid; return; }
+        if (mailSame(out[i], cand)) {
+          out[i].notionId = nid;
+          if (!out[i].author) out[i].author = nAuthor;
+          return;
+        }
       }
       out.push(cand);
     });
@@ -13036,6 +13148,41 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   var mailBadge = document.getElementById("mailBadge");
   var mailFocus = null;
 
+  /* ---------- 💬 가족 대화방 (2026-12-01 — 예전 은호 우체통 자리) ----------
+     폰 페이지(chat/index.html)와 같은 노션 「가족 우체통」 DB(/mailbox)를 그대로 쓴다.
+       · 보낸 사람은 은호 · 엄마 · 아빠 셋 — 태블릿에서는 '나는' 버튼으로 고른다
+       · 사진은 보내지 않는다 (텍스트 + 이모지 스탬프만)
+       · 대화방을 열어 두면 15초마다 GET /mailbox 로 새 말풍선을 받아 온다
+       · 닫아 두었을 때도 45초에 한 번만 조용히 확인해 우체통 배지(새 이야기 수)를 맞춘다
+     Worker 는 고치지 않았다 — 예전 /mailbox 가 author(은호·엄마·아빠)를 이미 주고받는다. */
+  var CHAT_WHO_KEY = "familyBoard.chat.who.v1";
+  var CHAT_POLL_MS = 15000;
+  var CHAT_IDLE_POLL_MS = 45000;
+  var CHAT_EMOJI = ["⚡", "🔥", "💧", "🌱", "⭐", "🎉", "😆", "🥕", "🍚", "🏃", "❤️", "👍"];
+  var CHAT_WHO = {
+    "은호": { cls: "e", face: "🧢" },
+    "엄마": { cls: "m", face: "🌷" },
+    "아빠": { cls: "d", face: "🌿" }
+  };
+  var chatWho = (function () { var v = load(CHAT_WHO_KEY); return CHAT_WHO[v] ? v : "은호"; })();
+  function chatWhoOf(m) { var a = (m && m.author) || ""; return CHAT_WHO[a] ? a : "은호"; }
+  function chatTime(ts) {
+    var d = new Date(ts);
+    var h = d.getHours();
+    var h12 = h % 12; if (!h12) h12 = 12;
+    return (h < 12 ? "오전 " : "오후 ") + h12 + ":" + pad2(d.getMinutes());
+  }
+  function chatScrollBox() { return document.getElementById("chatScroll"); }
+  function chatNearBottom() {
+    var box = chatScrollBox();
+    if (!box) return true;
+    return box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  }
+  function chatScrollDown() {
+    var box = chatScrollBox();
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
   function saveMail() {
     try { save(MAIL_KEY, JSON.stringify(localMail.slice(-100))); } catch (err) { /* 무시 */ }
   }
@@ -13049,13 +13196,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     var n = mailUnread();
     mailBadge.hidden = !n;
     mailBadge.textContent = n > 99 ? "99+" : String(n);
-    if (mailBtn) mailBtn.setAttribute("aria-label", "은호 우체통 열기" + (n ? " · 새 편지 " + n + "통" : ""));
-  }
-  function mailWhen(ts) {
-    var d = new Date(ts);
-    var same = startOfDay(d).getTime() === startOfDay().getTime();
-    var hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-    return same ? ("오늘 " + hm) : ((d.getMonth() + 1) + "월 " + d.getDate() + "일 " + hm);
+    if (mailBtn) mailBtn.setAttribute("aria-label", "가족 대화방 열기" + (n ? " · 새 이야기 " + n + "개" : ""));
   }
   function mailDayLabel(ts) {
     var d = new Date(ts);
@@ -13066,67 +13207,127 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (diff === 1) return "어제 · " + md;
     return md + " " + WEEK_KO[d.getDay()] + "요일";
   }
+  /* 대화방을 보고 있는 동안에는 새 말풍선을 모두 읽음으로 둔다 (배지만 사라지고 말풍선은 그대로 남는다) */
+  function chatMarkRead() {
+    var changed = false;
+    mailbox.forEach(function (m) { if (!m.read) { setMailRead(m, true); changed = true; } });
+    if (changed) renderMailBadge();
+  }
   function renderMail() {
     if (!mailList) return;
+    var stick = chatNearBottom();
     mailList.textContent = "";
     var lastDay = "";
-    mailbox.slice().reverse().forEach(function (m) {
+    mailbox.forEach(function (m) {
       var dayKey = mailDayLabel(m.at);
       if (dayKey !== lastDay) {
         lastDay = dayKey;
-        var dh = el("li", "mail-day");
+        var dh = el("li", "chat-day");
         dh.appendChild(el("span", "d-n", dayKey));
         mailList.appendChild(dh);
       }
-      var li = el("li", "mail-item" + (m.read ? " read" : ""));
-      var b = el("span", "mail-b");
-      b.appendChild(el("span", "mail-tx", m.text));
-      b.appendChild(el("span", "mail-at", mailWhen(m.at)));
-      li.appendChild(b);
-      var ck = el("button", "mail-ck" + (m.read ? " on" : ""), m.read ? "확인함 ✓" : "확인");
-      ck.type = "button";
-      ck.setAttribute("aria-pressed", m.read ? "true" : "false");
-      ck.setAttribute("aria-label", m.read ? "확인 표시 취소" : "확인한 편지로 표시");
-      ck.addEventListener("click", function () {
-        setMailRead(m, !m.read);
-        renderMail();
-        renderMailBadge();
-      });
-      var del = el("button", "mail-del", "✕");
+      var who = chatWhoOf(m);
+      var meta = CHAT_WHO[who];
+      var li = el("li", "chat-msg " + meta.cls);
+      var face = el("span", "chat-face", meta.face);
+      face.setAttribute("aria-hidden", "true");
+      var body = el("div", "chat-body");
+      body.appendChild(el("span", "chat-name", who));
+      body.appendChild(el("div", "chat-bubble", m.text));
+      body.appendChild(el("span", "chat-at", chatTime(m.at)));
+      var del = el("button", "chat-del", "✕");
       del.type = "button";
-      del.setAttribute("aria-label", "이 편지 지우기");
+      del.title = "이 기기에서만 지워요";
+      del.setAttribute("aria-label", who + "이 남긴 이 말풍선을 이 기기에서 지우기");
       del.addEventListener("click", function () {
         deleteMail(m);
         renderMail();
         renderMailBadge();
       });
-      li.appendChild(ck);
+      li.appendChild(face);
+      li.appendChild(body);
       li.appendChild(del);
       mailList.appendChild(li);
     });
-    var tabNum = document.getElementById("mailTabNum");
-    if (tabNum) tabNum.textContent = mailbox.length;
+    if (mailModal && !mailModal.hidden) chatMarkRead();
     var sub = document.getElementById("mailSub");
     if (sub) sub.textContent = mailbox.length
-      ? ("은호가 남긴 편지 " + mailbox.length + "통 · 새 편지 " + mailUnread() + "통")
-      : "하고 싶은 말이나 바라는 점을 편하게 적어 주세요";
+      ? ("가족이 나눈 이야기 " + mailbox.length + "개 · 새 이야기 " + mailUnread() + "개")
+      : "첫 이야기를 남겨 보세요 — 은호 · 엄마 · 아빠가 함께 봐요";
+    if (mailModal && !mailModal.hidden && stick) chatScrollDown();
   }
+  function chatPaintWho() {
+    var box = document.getElementById("chatWho");
+    if (!box) return;
+    var btns = box.querySelectorAll(".chat-who-b");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-who") === chatWho;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function chatSetWho(who) {
+    if (!CHAT_WHO[who]) return;
+    chatWho = who;
+    try { save(CHAT_WHO_KEY, who); } catch (err) { /* 무시 */ }
+    chatPaintWho();
+  }
+  var chatPollTimer = 0;
+  function chatPollStop() {
+    if (chatPollTimer) { window.clearInterval(chatPollTimer); chatPollTimer = 0; }
+  }
+  function chatPollStart() {
+    chatPollStop();
+    chatPollTimer = window.setInterval(function () {
+      if (document.hidden) return;
+      if (!mailModal || mailModal.hidden) { chatPollStop(); return; }
+      pullNotionMail();
+    }, CHAT_POLL_MS);
+  }
+  function updateMailCnt() {
+    var cnt = document.getElementById("mailCnt");
+    if (cnt && mailText) cnt.textContent = mailText.value.length + " / 300";
+  }
+  function chatInsertEmoji(ch) {
+    if (!mailText) return;
+    var v = mailText.value;
+    var s = mailText.selectionStart, e = mailText.selectionEnd;
+    if (typeof s !== "number") { s = v.length; e = v.length; }
+    mailText.value = (v.slice(0, s) + ch + v.slice(e)).slice(0, 300);
+    var pos = Math.min(s + ch.length, mailText.value.length);
+    try { mailText.setSelectionRange(pos, pos); } catch (err) { /* 무시 */ }
+    updateMailCnt();
+  }
+  (function buildStamp() {
+    var box = document.getElementById("chatStamp");
+    if (!box) return;
+    CHAT_EMOJI.forEach(function (ch) {
+      var b = el("button", "", ch);
+      b.type = "button";
+      b.setAttribute("aria-label", ch + " 넣기");
+      b.addEventListener("click", function () { chatInsertEmoji(ch); });
+      box.appendChild(b);
+    });
+  })();
   /* 2026-11-20 — 모달을 열 때 글쓰기 칸에 자동으로 커서를 넣지 않는다.
      아이패드 '홈 화면' 앱은 입력칸 포커스가 전체화면을 풀어 버려서, 열기만 하고
      은호가 직접 눌렀을 때만 키보드가 올라오게 한다. */
   function openMail() {
     if (!mailModal) return;
     mailFocus = document.activeElement;
-    if (typeof setMailTab === "function") setMailTab("write");
+    chatPaintWho();
     renderMail();
     mailModal.hidden = false;
+    chatScrollDown();
     try { document.getElementById("mailX").focus({ preventScroll: true }); } catch (err) { /* 무시 */ }
-    /* 다른 기기에서 방금 보낸 편지가 있으면 새로고침 없이 바로 채운다 */
+    /* 다른 기기에서 방금 보낸 말풍선이 있으면 새로고침 없이 바로 채운다 */
     try { pullNotionMail(); } catch (err) { /* 무시 */ }
+    chatPollStart();
   }
   function closeMail() {
     if (!mailModal || mailModal.hidden) return;
     mailModal.hidden = true;
+    chatPollStop();
     if (mailFocus && mailFocus.focus) { try { mailFocus.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
   }
   function sendMail() {
@@ -13138,46 +13339,39 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       try { mailText.focus(); } catch (err) { /* 무시 */ }
       return;
     }
-    var mailBody = text.slice(0, 300);
-    localMail.push({ id: "m" + Date.now(), text: mailBody, at: Date.now(), read: false });
+    var body = text.slice(0, 300);
+    var at = Date.now();
+    localMail.push({ id: "m" + at, text: body, at: at, read: true, author: chatWho });
     saveMail();
     rebuildMailbox();
-    /* 같은 편지를 노션 우체통 DB에도 남긴다(작성자: 이 화면은 은호 우체통) */
-    sendToNotion("/mailbox", {
-      title: mailBody.length > 30 ? mailBody.slice(0, 30) + "…" : mailBody,
-      content: mailBody,
-      author: "은호",
-      date: todayIso()
-    }, "💌 노션 우체통에도 넣었어요", "💌 노션은 지금 연결이 안 돼요 · 태블릿에만 넣었어요");
-    mailText.value = "";
-    var cnt = document.getElementById("mailCnt");
-    if (cnt) cnt.textContent = "0 / 300";
-    if (msg) {
-      msg.textContent = "편지를 넣었어요! 💌";
-      setTimeout(function () { if (msg.textContent === "편지를 넣었어요! 💌") msg.textContent = ""; }, 2500);
-    }
     renderMail();
-    renderMailBadge();
+    chatScrollDown();
+    mailText.value = "";
+    updateMailCnt();
+    if (msg) {
+      msg.textContent = "보냈어요! 💬";
+      window.setTimeout(function () { if (msg.textContent === "보냈어요! 💬") msg.textContent = ""; }, 2500);
+    }
+    /* 같은 말풍선을 노션 「가족 우체통」 DB 에도 남긴다 (작성자: 은호 · 엄마 · 아빠) */
+    sendToNotion("/mailbox", {
+      title: body.length > 30 ? body.slice(0, 30) + "…" : body,
+      content: body,
+      author: chatWho,
+      date: todayIso()
+    }, "💬 다른 기기(폰)에도 보였어요", "노션 연결이 안 돼 이 기기에만 남겼어요");
+    window.setTimeout(function () { try { pullNotionMail(); } catch (err) { /* 무시 */ } }, 2600);
   }
-  /* 🗂️ 편지 쓰기 ↔ 편지 모아보기 */
-  function setMailTab(which) {
-    var paneW = document.getElementById("mailPaneWrite");
-    var paneA = document.getElementById("mailPaneAll");
-    var tabW = document.getElementById("mailTabWrite");
-    var tabA = document.getElementById("mailTabAll");
-    if (!paneW || !paneA) return;
-    var all = (which === "all");
-    paneW.hidden = all;
-    paneA.hidden = !all;
-    if (tabW) { tabW.classList.toggle("on", !all); tabW.setAttribute("aria-selected", all ? "false" : "true"); }
-    if (tabA) { tabA.classList.toggle("on", all); tabA.setAttribute("aria-selected", all ? "true" : "false"); }
-    if (all) { renderMail(); try { pullNotionMail(); } catch (err) { /* 무시 */ } }
+
+  var whoBox = document.getElementById("chatWho");
+  if (whoBox) {
+    var whoBtns = whoBox.querySelectorAll(".chat-who-b");
+    for (var wi = 0; wi < whoBtns.length; wi++) {
+      (function (btn) {
+        btn.addEventListener("click", function () { chatSetWho(btn.getAttribute("data-who")); });
+      })(whoBtns[wi]);
+    }
   }
-  var mailTabW = document.getElementById("mailTabWrite");
-  var mailTabA = document.getElementById("mailTabAll");
-  if (mailTabW) mailTabW.addEventListener("click", function () { setMailTab("write"); });
-  if (mailTabA) mailTabA.addEventListener("click", function () { setMailTab("all"); });
-  window.setMailTab = setMailTab;
+  chatPaintWho();
 
   var mailBtn = document.getElementById("mailBtn");
   if (mailBtn) mailBtn.addEventListener("click", openMail);
@@ -13188,13 +13382,19 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (mailX) mailX.addEventListener("click", closeMail);
     if (mailSend) mailSend.addEventListener("click", sendMail);
     if (mailText) {
-      mailText.addEventListener("input", function () {
-        var cnt = document.getElementById("mailCnt");
-        if (cnt) cnt.textContent = mailText.value.length + " / 300";
-      });
+      mailText.addEventListener("input", updateMailCnt);
+      /* 태블릿 자판에서는 Enter 가 줄바꿈 — 보내기는 버튼으로만 (실수 전송 방지) */
     }
   }
   renderMailBadge();
+
+  /* 대화방을 닫아 두어도 45초에 한 번 새 이야기 수만 조용히 맞춘다 */
+  window.setInterval(function () {
+    if (document.hidden) return;
+    if (mailModal && !mailModal.hidden) return;
+    try { pullNotionMail(); } catch (err) { /* 무시 */ }
+  }, CHAT_IDLE_POLL_MS);
+
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;

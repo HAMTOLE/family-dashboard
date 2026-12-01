@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFE49A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가족 대화방">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>가족 대화방</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<style>
+  :root {
+    --g-line: #374B62;
+    --g-line-2: #22303F;
+    --g-cream: #FFFDF4;
+    --g-head: #FFE49A;
+    --g-acc: #F2B85C;
+    --g-text: #2E3B4C;
+    --g-soft: #5C6F86;
+    --g-faint: #8598AD;
+    --kid: #4C8F78;
+    --mom: #BD7FA2;
+    --dad: #6699C4;
+    --grass: #9BD88A;
+    --room: #E9F5E1;
+    --shadow: 3px 3px 0 rgba(34, 48, 63, .28);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    color: var(--g-text);
+    background-color: var(--grass);
+    background-image: radial-gradient(circle at 50% 50%, rgba(28, 56, 28, .10) 1px, transparent 1.6px);
+    background-size: 12px 12px;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  .app {
+    height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+    gap: 6px;
+  }
+  /* ---------- 상단 ---------- */
+  .top {
+    flex: none;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px;
+    border: 2px solid var(--g-line); border-radius: 10px;
+    background: linear-gradient(180deg, #FFF2C9 0%, var(--g-head) 100%);
+    box-shadow: var(--shadow);
+  }
+  .top h1 {
+    margin: 0; flex: 1 1 auto; min-width: 0;
+    font-size: 1.02rem; font-weight: 900; letter-spacing: -.03em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .me {
+    appearance: none; cursor: pointer; flex: none;
+    display: inline-flex; align-items: center; gap: .28em;
+    padding: .28em .6em;
+    border: 2px solid var(--g-line); border-radius: 999px;
+    background: var(--g-cream); color: #4A3110;
+    font: inherit; font-size: .82rem; font-weight: 900;
+    box-shadow: 2px 2px 0 rgba(34, 48, 63, .22);
+  }
+  .me .car { font-size: .7em; color: var(--g-soft); }
+  .syn {
+    flex: none;
+    font-size: .7rem; font-weight: 800; color: #3E5B35;
+    padding: 0 4px 1px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .syn .dot { width: 7px; height: 7px; border-radius: 50%; background: #63A255; box-shadow: 0 0 0 2px rgba(99, 162, 85, .22); }
+  .syn.off .dot { background: #C57B6E; box-shadow: 0 0 0 2px rgba(197, 123, 110, .22); }
+  /* ---------- 대화 ---------- */
+  .room {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    padding: 9px 7px;
+    border: 2px solid var(--g-line); border-radius: 10px;
+    background-color: var(--room);
+    background-image: radial-gradient(circle at 50% 50%, rgba(46, 84, 40, .09) 1px, transparent 1.6px);
+    background-size: 10px 10px;
+    box-shadow: inset 0 0 0 3px rgba(255, 253, 244, .55);
+    -webkit-overflow-scrolling: touch;
+  }
+  ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  ul.list:empty::after {
+    content: "아직 이야기가 없어요. 첫 말풍선을 남겨 보세요!";
+    display: block; padding: 16px 6px; text-align: center;
+    font-size: .9rem; font-weight: 800; color: #4E6B45;
+  }
+  .day {
+    list-style: none; margin: 1px 0; display: flex; align-items: center; gap: 8px;
+    font-size: .68rem; font-weight: 900; color: #46633D;
+  }
+  .day::before, .day::after { content: ""; flex: 1 1 auto; height: 2px; border-radius: 2px; background: rgba(55, 75, 98, .16); }
+  .msg { display: flex; align-items: flex-start; gap: 6px; }
+  .msg.mine { flex-direction: row-reverse; }
+  .face {
+    flex: none; width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border: 2px solid var(--g-line); border-radius: 8px;
+    background: var(--g-cream); box-shadow: 2px 2px 0 rgba(34, 48, 63, .22);
+    font-size: 15px; line-height: 1;
+  }
+  .body { display: flex; flex-direction: column; gap: 3px; max-width: 80%; min-width: 0; }
+  .msg.mine .body { align-items: flex-end; }
+  .name { font-size: .7rem; font-weight: 900; color: #3F5A37; padding: 0 3px; }
+  .bubble {
+    padding: .5em .7em;
+    border: 2px solid var(--g-line); border-radius: 12px 12px 12px 3px;
+    background: #FFFFFF; color: var(--g-text);
+    font-size: .96rem; font-weight: 700; line-height: 1.48;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    box-shadow: 2px 2px 0 rgba(34, 48, 63, .18);
+  }
+  .msg.mine .bubble { border-radius: 12px 12px 3px 12px; }
+  .msg.w-e .bubble { background: #FBF2C6; border-color: #B98F32; }
+  .msg.w-m .bubble { background: #FBE4EF; border-color: #BA7B9C; }
+  .msg.w-d .bubble { background: #DEEDFB; border-color: #6B98C0; }
+  .at { font-size: .66rem; font-weight: 800; color: #54704B; padding: 0 3px; }
+  .fail { font-size: .68rem; font-weight: 900; color: #B4453C; }
+  /* ---------- 이모지 · 입력 ---------- */
+  .stamp { flex: none; display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 2px; scrollbar-width: none; }
+  .stamp::-webkit-scrollbar { display: none; }
+  .stamp button {
+    appearance: none; cursor: pointer; flex: none;
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border: 2px solid var(--g-line); border-radius: 9px;
+    background: var(--g-cream); box-shadow: 2px 2px 0 rgba(34, 48, 63, .22);
+    font-size: 18px; line-height: 1;
+  }
+  .stamp button:active { transform: translateY(1px); }
+  .composer {
+    flex: none; display: flex; align-items: flex-end; gap: 6px;
+    padding: 6px;
+    border: 2px solid var(--g-line); border-radius: 10px;
+    background: var(--g-cream);
+    box-shadow: var(--shadow);
+  }
+  .composer textarea {
+    flex: 1 1 auto; min-width: 0; min-height: 40px; max-height: 108px;
+    resize: none; overflow-y: auto;
+    border: 2px solid var(--g-line); border-radius: 8px;
+    background: #FFFFFF; color: var(--g-text);
+    font: inherit; font-size: 1rem; font-weight: 650; line-height: 1.4;
+    padding: .5em .6em;
+  }
+  .composer textarea:focus { outline: none; border-color: var(--g-acc); box-shadow: 0 0 0 3px rgba(242, 184, 92, .35); }
+  .composer .send {
+    appearance: none; cursor: pointer; flex: none;
+    padding: .62em .82em;
+    border: 2px solid var(--g-line-2); border-radius: 8px;
+    background: linear-gradient(180deg, #FFE9A8 0%, var(--g-acc) 100%);
+    color: #3B2A0C; font: inherit; font-size: .92rem; font-weight: 900;
+    box-shadow: 2px 2px 0 rgba(34, 48, 63, .3);
+  }
+  .composer .send:disabled { opacity: .55; box-shadow: none; }
+  .composer .send:active { transform: translateY(1px); }
+  /* ---------- 이름 고르기 ---------- */
+  .picker {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+    background: rgba(30, 44, 36, .55);
+  }
+  .picker[hidden] { display: none; }
+  .pick-card {
+    width: min(360px, 92vw);
+    padding: 16px;
+    border: 3px solid var(--g-line-2); border-radius: 14px;
+    background: var(--g-cream);
+    box-shadow: 5px 5px 0 rgba(20, 30, 44, .35), inset 0 0 0 3px var(--g-cream), inset 0 0 0 5px rgba(55, 75, 98, .16);
+    text-align: center;
+  }
+  .pick-card h2 { margin: 0 0 .2em; font-size: 1.06rem; font-weight: 900; letter-spacing: -.03em; }
+  .pick-card p { margin: 0 0 .9em; font-size: .82rem; font-weight: 750; color: var(--g-soft); line-height: 1.5; }
+  .pick-card .who {
+    appearance: none; cursor: pointer; width: 100%;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px; padding: 11px 12px;
+    border: 2px solid var(--g-line); border-radius: 10px;
+    background: #FFFFFF; color: var(--g-text);
+    font: inherit; font-size: 1rem; font-weight: 900; text-align: left;
+    box-shadow: 2px 2px 0 rgba(34, 48, 63, .22);
+  }
+  .pick-card .who .em { font-size: 1.3rem; line-height: 1; }
+  .pick-card .who .sub { display: block; font-size: .72rem; font-weight: 750; color: var(--g-soft); }
+  .pick-card .who[data-who="엄마"] { border-color: #BA7B9C; background: #FFF4F9; }
+  .pick-card .who[data-who="아빠"] { border-color: #6B98C0; background: #F3F9FF; }
+  .pick-note { margin: 2px 0 0 !important; font-size: .74rem !important; color: var(--g-faint) !important; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    transform: translateX(-50%) translateY(6px);
+    z-index: 30; pointer-events: none;
+    max-width: 88vw; padding: .5em .8em;
+    border: 2px solid var(--g-line); border-radius: 8px;
+    background: rgba(255, 253, 244, .97); color: var(--g-text);
+    font-size: .84rem; font-weight: 850;
+    box-shadow: 2px 2px 0 rgba(34, 48, 63, .28);
+    opacity: 0; transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 561px) {
+    .app { border-left: 2px solid rgba(34, 48, 63, .18); border-right: 2px solid rgba(34, 48, 63, .18); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>💬 가족 대화방</h1>
+    <button class="me" id="meBtn" type="button" aria-label="내 이름 바꾸기"><span id="meFace">🌷</span><span id="meName">엄마</span><span class="car">▾</span></button>
+  </header>
+  <div class="syn" id="syn"><span class="dot"></span><span id="synText">불러오는 중…</span></div>
+  <main class="room" id="room">
+    <ul class="list" id="list"></ul>
+  </main>
+  <div class="stamp" id="stamp" role="group" aria-label="이모지 넣기"></div>
+  <div class="composer">
+    <textarea id="in" rows="1" maxlength="300" enterkeyhint="send" autocomplete="off" placeholder="하고 싶은 말을 적어 주세요"></textarea>
+    <button class="send" id="send" type="button">보내기</button>
+  </div>
+</div>
+
+<div class="picker" id="picker" hidden>
+  <div class="pick-card" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <h2 id="pickTitle">누구세요?</h2>
+    <p>이 기기에서 쓸 이름을 한 번만 고르면 돼요.<br>나중에 위쪽 이름을 눌러 바꿀 수 있어요.</p>
+    <button class="who" type="button" data-who="엄마"><span class="em">🌷</span><span>엄마<small class="sub">은비</small></span></button>
+    <button class="who" type="button" data-who="아빠"><span class="em">🌿</span><span>아빠<small class="sub">호성</small></span></button>
+    <p class="pick-note">그림·사진은 보낼 수 없어요 (글과 이모지)</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   가족 대화방 — 은비 님 · 호성 님 폰용 (2026-12-01)
+   · 거실 대시보드의 가족 대화방과 같은 노션 「가족 우체통」 DB 를 쓴다
+   · Worker: GET /mailbox (목록) · POST /mailbox (한 줄 저장)
+     - author 는 은호 · 엄마 · 아빠 셋 중 하나 (Worker 가 이미 받는다)
+   · 사진·파일은 보내지 않는다. 글 + 이모지만.
+   · 15초마다 새 말풍선을 받아 오고, 화면을 닫아 두면 쉰다.
+   ========================================================================= */
+var API = "https://family-notion.mynamebiya.workers.dev";
+var LS_WHO = "familyChat.who.v1";
+var LS_CACHE = "familyChat.cache.v1";
+var LS_TIP = "familyChat.tip.v1";
+var POLL_MS = 15000;
+var WHO = {
+  "은호": { cls: "w-e", face: "🧢" },
+  "엄마": { cls: "w-m", face: "🌷" },
+  "아빠": { cls: "w-d", face: "🌿" }
+};
+var EMOJI = ["⚡", "🔥", "💧", "🌱", "⭐", "🎉", "😆", "🥕", "🍚", "🏃", "❤️", "👍"];
+
+var $ = function (id) { return document.getElementById(id); };
+var el = { room: $("room"), list: $("list"), inp: $("in"), send: $("send"), syn: $("syn"), synText: $("synText"), picker: $("picker"), meBtn: $("meBtn"), meFace: $("meFace"), meName: $("meName"), toast: $("toast"), stamp: $("stamp") };
+
+var me = "";
+var msgs = [];          /* {id, nid, text, author, at, failed} */
+var pollTimer = 0;
+var toastTimer = 0;
+var sending = false;
+
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function todayIso() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function norm(t) { return String(t == null ? "" : t).replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+function toast(text) {
+  el.toast.textContent = text;
+  el.toast.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.toast.classList.remove("on"); }, 2400);
+}
+function setSyn(ok, text) {
+  el.syn.classList.toggle("off", !ok);
+  el.synText.textContent = text;
+}
+function timeOf(ts) {
+  var d = new Date(ts), h = d.getHours(), h12 = h % 12;
+  if (!h12) h12 = 12;
+  return (h < 12 ? "오전 " : "오후 ") + h12 + ":" + pad2(d.getMinutes());
+}
+function dayLabel(ts) {
+  var d = new Date(ts), t0 = new Date();
+  var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var b = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime();
+  var diff = Math.round((b - a) / 86400000);
+  var md = (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+  if (diff === 0) return "오늘 · " + md;
+  if (diff === 1) return "어제 · " + md;
+  var wk = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+  return md + " " + wk + "요일";
+}
+
+/* ---------- 이름 ---------- */
+function paintMe() {
+  var meta = WHO[me] || WHO["엄마"];
+  el.meFace.textContent = meta.face;
+  el.meName.textContent = me;
+  el.meBtn.setAttribute("aria-label", "내 이름 바꾸기 (지금 " + me + ")");
+  document.querySelectorAll(".pick-card .who").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-who") === me);
+  });
+}
+function setMe(who) {
+  if (!WHO[who]) return;
+  me = who;
+  store(LS_WHO, who);
+  paintMe();
+}
+function openPicker() {
+  el.picker.hidden = false;
+  var first = el.picker.querySelector(".pick-card .who");
+  if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+}
+function closePicker() { el.picker.hidden = true; }
+
+/* ---------- 말풍선 ---------- */
+function sameMsg(a, b) {
+  if (!a || !b) return false;
+  if (a.nid && b.nid) return a.nid === b.nid;
+  if (norm(a.text) !== norm(b.text)) return false;
+  return Math.abs((a.at || 0) - (b.at || 0)) <= 60000;
+}
+function pushMsg(m) {
+  for (var i = 0; i < msgs.length; i++) {
+    if (sameMsg(msgs[i], m)) {
+      if (m.nid) msgs[i].nid = m.nid;
+      if (m.id && !msgs[i].nid) msgs[i].id = m.id;
+      msgs[i].failed = false;
+      return false;
+    }
+  }
+  msgs.push(m);
+  return true;
+}
+function sortMsgs() { msgs.sort(function (a, b) { return (a.at || 0) - (b.at || 0); }); }
+function nearBottom() {
+  var r = el.room;
+  return r.scrollHeight - r.scrollTop - r.clientHeight < 90;
+}
+function scrollDown() { el.room.scrollTop = el.room.scrollHeight; }
+
+function render() {
+  var stick = nearBottom();
+  el.list.textContent = "";
+  var lastDay = "";
+  msgs.forEach(function (m) {
+    var day = dayLabel(m.at);
+    if (day !== lastDay) {
+      lastDay = day;
+      var dh = document.createElement("li");
+      dh.className = "day";
+      dh.textContent = day;
+      el.list.appendChild(dh);
+    }
+    var who = WHO[m.author] ? m.author : "은호";
+    var meta = WHO[who];
+    var mine = (who === me);
+    var li = document.createElement("li");
+    li.className = "msg " + meta.cls + (mine ? " mine" : "");
+    var face = document.createElement("span");
+    face.className = "face";
+    face.textContent = meta.face;
+    face.setAttribute("aria-hidden", "true");
+    var body = document.createElement("div");
+    body.className = "body";
+    if (!mine) {
+      var nm = document.createElement("span");
+      nm.className = "name";
+      nm.textContent = who;
+      body.appendChild(nm);
+    }
+    var bub = document.createElement("div");
+    bub.className = "bubble";
+    bub.textContent = m.text;
+    body.appendChild(bub);
+    if (m.failed) {
+      var f = document.createElement("span");
+      f.className = "fail";
+      f.textContent = "보내지 못했어요 · 다시 보내 주세요";
+      body.appendChild(f);
+    }
+    var at = document.createElement("span");
+    at.className = "at";
+    at.textContent = timeOf(m.at);
+    body.appendChild(at);
+    li.appendChild(face);
+    li.appendChild(body);
+    el.list.appendChild(li);
+  });
+  if (stick) scrollDown();
+}
+
+/* ---------- 불러오기 ---------- */
+function cacheMsgs() {
+  try {
+    var keep = msgs.filter(function (m) { return !m.failed; }).slice(-150).map(function (m) {
+      return { id: m.id, nid: m.nid, text: m.text, author: m.author, at: m.at };
+    });
+    store(LS_CACHE, JSON.stringify(keep));
+  } catch (e) {}
+}
+function loadCache() {
+  var raw = read(LS_CACHE);
+  if (!raw) return;
+  try {
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    arr.forEach(function (m) {
+      if (!m || !m.text) return;
+      pushMsg({ id: m.id || "", nid: m.nid || "", text: String(m.text).slice(0, 300), author: m.author, at: Number(m.at) || Date.now() });
+    });
+    sortMsgs();
+  } catch (e) {}
+}
+
+function pull() {
+  if (!me) return Promise.resolve(false);
+  return fetch(API + "/mailbox", { method: "GET", cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      if (!data || data.ok !== true || !Array.isArray(data.items)) throw new Error("bad");
+      var changed = false;
+      data.items.forEach(function (n) {
+        if (!n || typeof n !== "object") return;
+        var text = norm(n.text || n.content || n.title).slice(0, 300);
+        if (!text) return;
+        var at = Number(n.atMs);
+        if (!isFinite(at) || at <= 0) { at = Date.parse(String(n.at || n.date || "")); }
+        if (!isFinite(at)) at = Date.now();
+        var added = pushMsg({ id: "n-" + String(n.id || "").slice(0, 40), nid: String(n.id || ""), text: text, author: n.author || "은호", at: at });
+        if (added) changed = true;
+      });
+      sortMsgs();
+      if (changed) { render(); cacheMsgs(); }
+      else { var stick = nearBottom(); if (stick) scrollDown(); }
+      setSyn(true, "노션 연결됨 · 15초마다 새 이야기 확인");
+      return true;
+    })
+    .catch(function () {
+      setSyn(false, "연결이 안 돼요 · 잠시 뒤 다시 시도할게요");
+      return false;
+    });
+}
+
+function startPoll() {
+  stopPoll();
+  pollTimer = setInterval(function () {
+    if (document.hidden || !me) return;
+    pull();
+  }, POLL_MS);
+}
+function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; } }
+
+/* ---------- 보내기 ---------- */
+function send() {
+  if (sending) return;
+  var text = norm(el.inp.value);
+  if (!text) { try { el.inp.focus(); } catch (e) {} return; }
+  if (!me) { openPicker(); return; }
+  var body = text.slice(0, 300);
+  var at = Date.now();
+  var item = { id: "l" + at, nid: "", text: body, author: me, at: at };
+  pushMsg(item);
+  sortMsgs();
+  render();
+  scrollDown();
+  el.inp.value = "";
+  autoGrow();
+  el.send.disabled = true;
+  sending = true;
+  fetch(API + "/mailbox", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: body.length > 30 ? body.slice(0, 30) + "…" : body,
+      content: body,
+      author: me,
+      date: todayIso()
+    })
+  }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json().catch(function () { return {}; }); })
+    .then(function (data) {
+      if (!data || data.ok !== true) throw new Error("worker");
+      if (data.id) item.nid = String(data.id);
+      setSyn(true, "노션 연결됨 · 15초마다 새 이야기 확인");
+      cacheMsgs();
+    })
+    .catch(function () {
+      item.failed = true;
+      render();
+      setSyn(false, "보내지 못했어요 · 연결을 확인해 주세요");
+      toast("보내지 못했어요. 잠시 뒤 다시 보내 주세요.");
+    })
+    .then(function () {
+      sending = false;
+      el.send.disabled = false;
+      cacheMsgs();
+    });
+}
+
+/* ---------- 입력창 ---------- */
+function autoGrow() {
+  el.inp.style.height = "auto";
+  el.inp.style.height = Math.min(el.inp.scrollHeight, 108) + "px";
+}
+function insertEmoji(ch) {
+  var v = el.inp.value;
+  var s = el.inp.selectionStart, e = el.inp.selectionEnd;
+  if (typeof s !== "number") { s = v.length; e = v.length; }
+  el.inp.value = (v.slice(0, s) + ch + v.slice(e)).slice(0, 300);
+  var pos = Math.min(s + ch.length, el.inp.value.length);
+  try { el.inp.setSelectionRange(pos, pos); } catch (err) {}
+  try { el.inp.focus({ preventScroll: true }); } catch (err) {}
+  autoGrow();
+}
+
+/* ---------- 시작 ---------- */
+(function init() {
+  EMOJI.forEach(function (ch) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = ch;
+    b.setAttribute("aria-label", ch + " 넣기");
+    b.addEventListener("click", function () { insertEmoji(ch); });
+    el.stamp.appendChild(b);
+  });
+
+  var saved = read(LS_WHO);
+  if (WHO[saved]) { me = saved; }
+  paintMe();
+  loadCache();
+  if (msgs.length) render();
+
+  document.querySelectorAll(".pick-card .who").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setMe(b.getAttribute("data-who"));
+      closePicker();
+      putTip();
+      if (!msgs.length) render();
+      pull();
+      startPoll();
+      try { el.inp.focus({ preventScroll: true }); } catch (e) {}
+    });
+  });
+  el.meBtn.addEventListener("click", openPicker);
+  el.picker.addEventListener("click", function (e) {
+    if (e.target === el.picker && me) closePicker();
+  });
+
+  el.send.addEventListener("click", send);
+  el.inp.addEventListener("input", autoGrow);
+  el.inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !el.picker.hidden && me) closePicker();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopPoll();
+    else if (me) { pull(); startPoll(); }
+  });
+  window.addEventListener("pageshow", function () {
+    if (me) { pull(); startPoll(); }
+  });
+
+  if (!me) {
+    openPicker();
+    setSyn(false, "이름을 고르면 시작해요");
+  } else {
+    pull();
+    startPoll();
+  }
+})();
+
+function putTip() {
+  if (read(LS_TIP)) return;
+  store(LS_TIP, "1");
+  setTimeout(function () {
+    toast("홈 화면에 추가하면 앱처럼 열려요 (공유 → 홈 화면에 추가)");
+  }, 900);
+}
+</script>
+</body>
+</html>
