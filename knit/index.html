@@ -665,7 +665,7 @@ function renderMatchShell() {
   const sel = $('#yarnSel');
   if (sel.dataset.count !== String(yarns.length)) {
     const prev = sel.value;
-    sel.innerHTML = yarns.map((y, i) => `<option value="${i}">${esc(y.name)}${y.color ? ' · ' + esc(y.color) : ''}</option>`).join('')
+    sel.innerHTML = yarns.map((y, i) => `<option value="${i}">${esc(y.name)}${y.color && !String(y.name).includes(y.color) ? ' · ' + esc(y.color) : ''}</option>`).join('')
       + `<option value="manual">직접 입력 (새 실)</option>`;
     sel.dataset.count = String(yarns.length);
     if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
