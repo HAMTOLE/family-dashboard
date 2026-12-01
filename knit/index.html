@@ -469,7 +469,13 @@ function parseYarnAmounts(y) {
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
   if (!m && spec && g) m = Math.round(g / spec.g * spec.m);
   if (!g && spec && m) g = Math.round(m / spec.m * spec.g);
-  return { g, m, spec };
+  /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m") — 볼 수 계산에 쓴다 */
+  const ug = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,6}([\d,]+(?:\.\d+)?)\s*g/i);
+  const um = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)[^]{0,26}?(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
+  const unitG = ug ? num(ug[1]) : (spec ? spec.g : null);
+  const unitM = um ? num(um[1]) : (spec && unitG ? Math.round(unitG / spec.g * spec.m) : null);
+  const unitLabel = /콘/.test(text + (y.name || '')) ? '콘' : '볼';
+  return { g, m, spec, unitG, unitM, unitLabel };
 }
 
 function buildYarns() {
@@ -479,6 +485,7 @@ function buildYarns() {
       ...y,
       g: a.g, m: a.m,
       mPer100g: a.m && a.g ? (a.m / a.g) * 100 : null,
+      unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
       needle: a.spec ? a.spec.needle : '',
@@ -660,19 +667,22 @@ function computeMatch() {
     const classGap = (y.weightClass && wc) ? Math.abs(y.weightClass.idx - wc.idx) : 0;
     const stsDiff = mySts ? ((mySts - p.gauge.sts) / p.gauge.sts) * 100 : null;
     const rowsDiff = myRows ? ((myRows - p.gauge.rows) / p.gauge.rows) * 100 : null;
-    const yarnPerBall = y.mPer100g * ((y.ballG || 100) / 100);
+    const yarnPerUnit = y.unitM || (y.mPer100g ? y.mPer100g * ((y.unitG || 100) / 100) : null);
     const sizes = p.sizes.map((s) => {
       const needM = s.m != null ? s.m : (s.g != null && p.mPer100g ? (s.g * p.mPer100g) / 100 : null);
-      const balls = needM != null && yarnPerBall ? needM / yarnPerBall : null;
-      const have = y.m != null ? y.m : null;
-      return { ...s, needM, balls, ok: needM != null && have != null ? have >= needM : null, short: needM != null && have != null ? have - needM : null };
+      let balls = null;
+      if (needM != null && yarnPerUnit) balls = needM / yarnPerUnit;
+      else if (s.g != null && y.unitG) balls = s.g / y.unitG;
+      const ok = needM != null && y.m != null ? y.m >= needM : (s.g != null && y.g != null ? y.g >= s.g : null);
+      const short = needM != null && y.m != null ? y.m - needM : (s.g != null && y.g != null ? y.g - s.g : null);
+      return { ...s, needM, balls, ok, short };
     });
     const best = sizes.filter((s) => s.ok).sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
     let score = classGap * 10 + (stsDiff == null ? 0 : Math.abs(stsDiff));
     if (classGap >= 2) score += 25;
     return { p, classGap, stsDiff, rowsDiff, sizes, best, score, yarnPerBall };
   }).sort((a, b) => a.score - b.score);
-  S.match = { y, mySts, rows };
+  S.match = { y, mySts, rows, unitLabel: y.unitLabel || '볼' };
   renderMatchResult();
 }
 
@@ -699,9 +709,10 @@ function renderMatchResult() {
     const p = r.p;
     const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
     const best = r.best;
+    const unit = m.unitLabel || '볼';
     const bestLine = best
-      ? `가장 작은 사이즈 <b>${esc(best.label)}</b> = ${fmt(best.needM)}m → <b>${f1(best.balls)}볼/콘</b> 필요 ${best.short >= 0 ? `(보유에서 ${fmt(best.short)}m 남음)` : ''}`
-      : (r.sizes.length && r.sizes[0].needM && m.y.m ? `보유 ${fmt(m.y.m)}m로는 부족해요 — 가장 작은 ${r.sizes[0].label}사이즈도 ${fmt(r.sizes[0].needM)}m 필요` : '소요량 정보 없음');
+      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${best.needM ? fmt(best.needM) + 'm' : fmt(best.g) + 'g'} → <b>${f1(best.balls)}${unit}</b> 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
+      : (r.sizes.length && (r.sizes[0].needM || r.sizes[0].g) ? `보유량으로는 가장 작은 ${esc(r.sizes[0].label)}사이즈도 부족해요 — ${r.sizes[0].needM ? fmt(r.sizes[0].needM) + 'm' : fmt(r.sizes[0].g) + 'g'} 필요` : '소요량 정보 없음');
     return `<article class="card match">
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
