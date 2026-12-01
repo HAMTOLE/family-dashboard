@@ -745,27 +745,27 @@ function runCalc() {
   if (!p) { toast('도안을 골라 주세요'); return; }
   const mySts = num($('#cMySts').value), myRows = num($('#cMyRows').value), want = num($('#wantBust').value);
   if (!mySts) { toast('내 스와치 코수를 먼저 넣어 주세요'); return; }
-  const ratio = mySts / p.gauge.sts;
-  const rowRatio = myRows ? myRows / p.gauge.rows : null;
-  const stsDiff = (ratio - 1) * 100;
-  const rowsDiff = rowRatio ? (rowRatio - 1) * 100 : null;
+  /* 내 게이지가 도안보다 촘촘하면(코수가 많으면) 같은 코수로 더 좁게 나온다 */
+  const stsDiff = (mySts / p.gauge.sts - 1) * 100;
+  const rowsDiff = myRows ? (myRows / p.gauge.rows - 1) * 100 : null;
+  const widthRatio = p.gauge.sts / mySts;
   const sizes = p.sizes.filter((s) => s.bust).map((s) => {
-    const est = s.bust * ratio;
+    const est = s.bust * widthRatio;
     return { ...s, est };
   });
   let best = null;
   if (want) best = sizes.slice().sort((a, b) => Math.abs(a.est - want) - Math.abs(b.est - want))[0];
-  S.calc = { p, mySts, myRows, want, ratio, rowRatio, stsDiff, rowsDiff, sizes, best };
+  S.calc = { p, mySts, myRows, want, widthRatio, stsDiff, rowsDiff, sizes, best };
   renderCalcResult();
 }
 
 function needleAdvice(diff) {
-  if (Math.abs(diff) <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.', cls: 'good' };
-  const dir = diff > 0 ? '올리' : '내리';
+  if (Math.abs(diff) <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.' };
+  const dir = diff > 0 ? '올리고' : '내리고';
+  const what = diff > 0 ? '촘촘해요 — 같은 코수로 뜨면 도안보다 좁게 나와요' : '성겨요 — 같은 코수로 뜨면 도안보다 넓게 나와요';
   const steps = Math.max(1, Math.round(Math.abs(diff) / 5));
   return {
-    text: `내 편물이 도안보다 ${Math.abs(f1(diff))}% ${diff > 0 ? '촘촘해요(같은 코수면 더 좁게 나옴)' : '성겨요(같은 코수면 더 넓게 나옴)'} → 바늘을 ${steps}호 ${dir}거나(0.5mm 단위), 아래 표에서 예상 완성 둘레를 보고 사이즈를 조정하세요.`,
-    cls: Math.abs(diff) <= 8 ? '' : 'warn',
+    text: `내 편물이 도안보다 ${f1(Math.abs(diff))}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.`,
   };
 }
 
@@ -774,7 +774,7 @@ function renderCalcResult() {
   const box = $('#calcResult');
   if (!c) { box.innerHTML = ''; return; }
   const adv = needleAdvice(c.stsDiff);
-  const rowsLine = c.rowsDiff == null ? '' : `<div class="kv"><span>단수 차이</span><span class="v">${c.rowsDiff > 0 ? '+' : ''}${f1(c.rowsDiff)}% ${c.rowsDiff > 3 ? '→ 세로 길이가 길어져요' : c.rowsDiff < -3 ? '→ 세로 길이가 짧아져요' : '→ 세로 길이 무난'}</span></div>`;
+  const rowsLine = c.rowsDiff == null ? '' : `<div class="kv"><span>단수 차이</span><span class="v">${c.rowsDiff > 0 ? '+' : ''}${f1(c.rowsDiff)}% ${c.rowsDiff > 3 ? '→ 같은 단수면 세로가 짧아져요' : c.rowsDiff < -3 ? '→ 같은 단수면 세로가 길어져요' : '→ 세로 길이 무난'}</span></div>`;
   const table = c.sizes.length ? `
     <table class="t">
       <thead><tr><th>도안 사이즈</th><th>원작 가슴</th><th>내 게이지 예상</th></tr></thead>
@@ -784,8 +784,11 @@ function renderCalcResult() {
         <td>${f1(s.est)}cm</td>
       </tr>`).join('')}</tbody>
     </table>` : '';
+  const gap = c.best ? Math.abs(c.best.est - c.want) : 0;
+  const outside = c.best && gap > 5;
   const bestLine = c.best ? `<div class="card" style="background:#FDF3D2;border-color:#F0DFA8;margin-top:10px">
-      <p style="margin:0;font-size:13.5px;line-height:1.6">원하는 <b>${c.want}cm</b>에 가장 가까운 건 <b>${esc(c.best.label)} 사이즈</b> — 내 게이지로 뜨면 약 <b>${f1(c.best.est)}cm</b>${Math.abs(c.best.est - c.want) <= 3 ? ' (거의 딱 맞아요)' : ''}.</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6">원하는 <b>${c.want}cm</b>에 가장 가까운 건 <b>${esc(c.best.label)} 사이즈</b> — 내 게이지로 뜨면 약 <b>${f1(c.best.est)}cm</b>${gap <= 3 ? ' (거의 딱 맞아요)' : ''}.</p>
+      ${outside ? `<p class="tiny" style="margin:8px 0 0;line-height:1.6">원하는 둘레와 ${f1(gap)}cm 차이가 나요. ${c.best.est > c.want ? '가장 작은 사이즈도 원하는 둘레보다 커서,' : '가장 큰 사이즈도 원하는 둘레보다 작아서,'} 이 도안은 코수를 줄이거나(도안 수정) 다른 도안을 고르는 게 맞아요.${c.p.spec && c.p.spec.ease ? ' (' + esc(c.p.spec.ease) + ')' : ''}</p>` : ''}
     </div>` : '';
   box.innerHTML = `
     <div class="card verdict">
