@@ -6319,8 +6319,9 @@
   .chat-del {
     flex: none; cursor: pointer; border: 0; background: none;
     color: var(--g-faint); font-size: .95rem; font-weight: 900; line-height: 1;
-    padding: 2px 3px; opacity: .5;
+    padding: 2px 3px; opacity: 0;
   }
+  .chat-msg:hover .chat-del, .chat-del:focus-visible { opacity: .85; }
   .chat-del:hover { opacity: 1; color: #D2737B; }
   .chat-stamp { display: flex; gap: 5px; flex-wrap: wrap; }
   .chat-stamp button {
@@ -13238,7 +13239,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       var del = el("button", "chat-del", "✕");
       del.type = "button";
       del.title = "이 기기에서만 지워요";
-      del.setAttribute("aria-label", who + "이 남긴 이 말풍선을 이 기기에서 지우기");
+      del.setAttribute("aria-label", who + "가 남긴 말풍선을 이 기기에서 지우기");
       del.addEventListener("click", function () {
         deleteMail(m);
         renderMail();
