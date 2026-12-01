@@ -938,26 +938,26 @@ async function act(fn, okMsg) {
 function reload() { if (S.demo) { renderAll(); return; } return boot(); }
 
 async function toggleTodo(id, done) {
-  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderStudio(); } return; }
+  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderStudio(); } toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo/' + id, { method: 'PATCH', body: JSON.stringify({ done }) }); await reload(); }, done ? '완료했어요' : '되돌렸어요');
 }
 
 async function addTodo(title) {
   const t = String(title || '').trim();
   if (!t) return;
-  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderStudio(); return; }
+  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo', { method: 'POST', body: JSON.stringify({ title: t }) }); await reload(); }, '할 일을 담았어요');
 }
 
 async function toggleStep(pid, sid, checked) {
-  if (S.demo) { const s = (S.data.steps[pid] || []).find((x) => x.id === sid); if (s) s.checked = checked; renderStudio(); return; }
+  if (S.demo) { const s = (S.data.steps[pid] || []).find((x) => x.id === sid); if (s) s.checked = checked; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'PATCH', body: JSON.stringify({ checked }) }); await reload(); });
 }
 
 async function addStep(pid, text) {
   const t = String(text || '').trim();
   if (!t) return;
-  if (S.demo) { (S.data.steps[pid] = S.data.steps[pid] || []).push({ id: 'demo-s' + Date.now(), text: t, checked: false }); S.newStepFor = null; renderStudio(); return; }
+  if (S.demo) { (S.data.steps[pid] = S.data.steps[pid] || []).push({ id: 'demo-s' + Date.now(), text: t, checked: false }); S.newStepFor = null; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) }); S.newStepFor = null; await reload(); }, '단계를 추가했어요');
 }
 
@@ -970,14 +970,14 @@ async function completeProject(pid) {
   const p = (S.data.projects || []).find((x) => x.id === pid);
   if (!p) return;
   if (!confirm(`‘${p.title}’을(를) 완료로 옮길까요?`)) return;
-  if (S.demo) { p.status = '진행완료'; p.done = todayIso(); renderAll(); toast('완료했어요'); return; }
+  if (S.demo) { p.status = '진행완료'; p.done = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate: todayIso() }) }); await reload(); }, '완료로 옮겼어요');
 }
 
 async function startProject(pid) {
   const p = (S.data.projects || []).find((x) => x.id === pid);
   if (!p) return;
-  if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('시작했어요'); return; }
+  if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요');
 }
 
