@@ -705,9 +705,10 @@ function computeMatch() {
 function fitTag(stsDiff) {
   if (stsDiff == null) return '<span class="tag">게이지 미입력</span>';
   const a = Math.abs(stsDiff);
-  if (a <= 3) return `<span class="tag good">게이지 거의 일치 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
-  if (a <= 8) return `<span class="tag">게이지 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
-  return `<span class="tag warn">게이지 차이 큼 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
+  const word = stsDiff > 0 ? '촘촘' : '성김';
+  if (a <= 3) return `<span class="tag good">게이지 거의 일치 (${f1(a)}% ${word})</span>`;
+  if (a <= 8) return `<span class="tag">내 게이지 ${f1(a)}% ${word}</span>`;
+  return `<span class="tag warn">게이지 차이 큼 · ${f1(a)}% ${word}</span>`;
 }
 
 function renderMatchResult() {
@@ -874,8 +875,9 @@ function renderAllList() {
         <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
         <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
         <p class="sub">${[y.color, y.amount].filter(Boolean).join(' · ')}</p>
-        <p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>
+        ${(y.m || y.g || y.mPer100g) ? `<p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>` : ''}
         ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
+        ${y.gaugeText ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.gaugeText)}${y.needle ? ' · ' + esc(y.needle) : ''}</p>` : ''}
         <div style="margin-top:6px"><button class="btn sm" data-tomatch="${esc(y.name)}">이 실로 도안 찾기</button></div>
       </article>`;
     }
