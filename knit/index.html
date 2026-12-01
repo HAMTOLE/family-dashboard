@@ -192,6 +192,7 @@
   .quickbar button + button::before{content:"";position:absolute;left:0;top:26%;bottom:26%;width:1px;background:rgba(247,237,206,.25)}
 
   /* ---------- gate ---------- */
+  .gate[hidden]{display:none}
   .gate{
     position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px
   }
@@ -574,6 +575,7 @@ function renderStudio() {
   $('#workingCnt').textContent = `진행중 ${ps.length}건`;
   $('#workingList').innerHTML = ps.length ? ps.map((p) => {
     const pr = progressOf(p);
+    const steps = (S.data.steps && S.data.steps[p.id]) || [];
     const photos = (S.data.photos && S.data.photos[p.id]) || [];
     const pat = findPatternFor(p.title);
     const gauge = pat && pat.gauge;
@@ -593,7 +595,7 @@ function renderStudio() {
         </div>
       </div>
       <div class="steps">
-        <div class="steps-h"><span>다음에 할 단계</span><span>${pr == null ? '' : pr + '%'}</span></div>
+        <div class="steps-h"><span>다음에 할 단계</span><span>${steps.length ? steps.filter((s) => s.checked).length + '/' + steps.length : ''}</span></div>
         ${stepRows(p)}
         ${S.newStepFor === p.id ? `
           <div class="inline-add">
