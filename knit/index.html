@@ -1016,7 +1016,7 @@ function switchTab(tab) {
 }
 
 document.addEventListener('click', async (ev) => {
-  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-addstep],[data-delstep],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g]');
+  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g]');
   if (!el) return;
 
   if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
