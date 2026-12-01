@@ -490,8 +490,21 @@ function buildYarns() {
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
       needle: a.spec ? a.spec.needle : '',
       weightClass: weightClass(a.m && a.g ? (a.m / a.g) * 100 : null),
+      sts: parseSts(a.spec ? a.spec.gauge : (y.weightText || '')),
+      stsClass: stsClass(parseSts(a.spec ? a.spec.gauge : (y.weightText || ''))),
     };
   });
+}
+
+/* 실 굵기 비교는 ‘10cm 코수’ 기준이 가장 믿을 만하다 (m/100g은 같은 굵기도 편차가 큼) */
+function stsClass(v) {
+  if (!v) return null;
+  if (v >= 32) return 0; if (v >= 28) return 1; if (v >= 24) return 2; if (v >= 22) return 3;
+  if (v >= 20) return 4; if (v >= 18) return 5; if (v >= 15) return 6; return 7;
+}
+function parseSts(text) {
+  const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*코/);
+  return m ? Number(m[1]) : null;
 }
 
 function weightClass(mPer100g) {
@@ -664,7 +677,10 @@ function computeMatch() {
   const pats = buildPatterns().filter((p) => p.gauge && p.spec);
   const rows = pats.map((p) => {
     const wc = weightClass(p.mPer100g);
-    const classGap = (y.weightClass && wc) ? Math.abs(y.weightClass.idx - wc.idx) : 0;
+    const pStsClass = stsClass(p.gauge.sts);
+    const classGap = (y.stsClass != null && pStsClass != null)
+      ? Math.abs(y.stsClass - pStsClass)
+      : ((y.weightClass && wc) ? Math.abs(y.weightClass.idx - wc.idx) : 0);
     const stsDiff = mySts ? ((mySts - p.gauge.sts) / p.gauge.sts) * 100 : null;
     const rowsDiff = myRows ? ((myRows - p.gauge.rows) / p.gauge.rows) * 100 : null;
     const yarnPerUnit = y.unitM || (y.mPer100g ? y.mPer100g * ((y.unitG || 100) / 100) : null);
