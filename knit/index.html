@@ -473,6 +473,15 @@ function parseYarnAmounts(y) {
   g = totG ? num(totG[1]) : lastVal(gm);
   m = totM ? num(totM[1]) : lastVal(mm);
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
+  /* 수량 칸이 "2볼"처럼 개수만 있으면 실 스펙으로 총량을 계산 (대략/약 표기는 제외) */
+  if (spec && (!g || !m) && !/대략|약|쯤/.test(text)) {
+    const cm = text.match(/(\d+)\s*(볼|콘|타래|개)/);
+    if (cm) {
+      const count = Number(cm[1]);
+      if (!g) g = count * spec.g;
+      if (!m) m = count * spec.m;
+    }
+  }
   if (!m && spec && g) m = Math.round(g / spec.g * spec.m);
   if (!g && spec && m) g = Math.round(m / spec.m * spec.g);
   /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m") — 볼 수 계산에 쓴다 */
@@ -490,7 +499,7 @@ function buildYarns() {
     return {
       ...y,
       g: a.g, m: a.m,
-      mPer100g: a.m && a.g ? (a.m / a.g) * 100 : null,
+      mPer100g: a.m && a.g ? (a.m / a.g) * 100 : (a.spec ? (a.spec.m / a.spec.g) * 100 : null),
       unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
@@ -700,9 +709,10 @@ function computeMatch() {
       return { ...s, needM, balls, ok, short };
     });
     const best = sizes.filter((s) => s.ok).sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
+    const smallest = sizes.slice().sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
     let score = classGap * 10 + (stsDiff == null ? 0 : Math.abs(stsDiff));
     if (classGap >= 2) score += 25;
-    return { p, classGap, stsDiff, rowsDiff, sizes, best, score, yarnPerUnit };
+    return { p, classGap, stsDiff, rowsDiff, sizes, best, smallest, score, yarnPerUnit };
   }).sort((a, b) => a.score - b.score);
   S.match = { y, mySts, rows, unitLabel: y.unitLabel || '볼' };
   renderMatchResult();
@@ -733,9 +743,14 @@ function renderMatchResult() {
     const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
     const best = r.best;
     const unit = m.unitLabel || '볼';
+    const one = best || r.smallest;
+    const needTxt = one ? (one.needM ? fmt(one.needM) + 'm' : (one.g ? fmt(one.g) + 'g' : '')) : '';
+    const ballTxt = one && one.balls ? `<b>${f1(one.balls)}${unit}</b>` : '';
     const bestLine = best
-      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${best.needM ? fmt(best.needM) + 'm' : fmt(best.g) + 'g'} → <b>${f1(best.balls)}${unit}</b> 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
-      : (r.sizes.length && (r.sizes[0].needM || r.sizes[0].g) ? `보유량으로는 가장 작은 ${esc(r.sizes[0].label)}사이즈도 부족해요 — ${r.sizes[0].needM ? fmt(r.sizes[0].needM) + 'm' : fmt(r.sizes[0].g) + 'g'} 필요` : '소요량 정보 없음');
+      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${needTxt} → ${ballTxt} 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
+      : (one && needTxt
+          ? `가장 작은 ${esc(one.label)}사이즈에 ${needTxt}${ballTxt ? ' → ' + ballTxt : ''} 필요${m.y.m || m.y.g ? ' · 보유량으로는 부족해요' : ' (보유 총량은 직접 입력해 주세요)'}`
+          : '소요량 정보 없음');
     return `<article class="card match">
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
