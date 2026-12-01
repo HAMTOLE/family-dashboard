@@ -83,7 +83,8 @@
   .proj-top{display:flex;gap:12px;align-items:flex-start}
   .thumb{
     width:88px;height:88px;flex:0 0 88px;border-radius:14px;overflow:hidden;background:#E8DBB4;
-    display:flex;align-items:center;justify-content:center;color:#7E6A4B;font-size:12px;text-align:center;
+    display:flex;align-items:center;justify-content:center;color:#7E6A4B;font-size:11.5px;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;
     background-size:cover;background-position:center;position:relative
   }
   .thumb.ph::after{content:"";position:absolute;inset:0;background:rgba(47,36,25,.06)}
@@ -624,7 +625,7 @@ function renderStudio() {
             <span class="chip">뜨는 중</span>
             <span class="when">${p.start ? d2(p.start) + ' 시작' : '시작일 미기록'}</span>
           </div>
-          <h3>${esc(p.title)}${p.size ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
+          <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
           <p class="sub">${esc(sub)}</p>
           ${pr == null ? '' : `<div class="bar"><i style="width:${pr}%"></i><span>${pr}%</span></div>`}
         </div>
@@ -905,7 +906,7 @@ function renderAllList() {
     const p = it.o;
     return `<article class="card">
       <div class="badges"><span class="chip ${p.status === '진행중' ? '' : 'grey'}">${esc(p.status || '—')}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? d2(p.done) + ' 완료' : ''}</span></div>
-      <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
+      <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
       <p class="sub">${[p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음'}${p.type ? ' · ' + esc(p.type) : ''}</p>
       ${p.note ? `<p class="tiny muted" style="margin:4px 0 0">${esc(p.note)}</p>` : ''}
       ${p.status === '진행대기' ? `<div style="margin-top:7px"><button class="btn sm" data-start="${p.id}">시작하기</button></div>` : ''}
