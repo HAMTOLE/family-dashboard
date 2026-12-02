@@ -15715,7 +15715,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     for (i = 0; i < gdWalkers.length; i++) {
       for (j = i + 1; j < gdWalkers.length; j++) {
         var a = gdWalkers[i], b = gdWalkers[j];
-        if (a.out || b.out) continue;
         var minX = Math.max(28, (a.w + b.w) * 0.40);
         var minY = Math.max(14, Math.min(a.h || a.w, b.h || b.w) * 0.32);
         var ddx = b.x - a.x, ddy = b.y - a.y;
@@ -19596,10 +19595,11 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       var dm = document.getElementById("dexModal");
-      if (dm && !dm.hidden) { closeDexDetail(); return; }
+      /* 한 번에 한 단계만 닫는다 — 아래쪽 Esc 처리(오늘 보드로)까지 이어지지 않게 (2026-12-02) */
+      if (dm && !dm.hidden) { closeDexDetail(); e.stopPropagation(); return; }
       if (typeof gdModal !== "undefined" && gdModal && !gdModal.hidden) return;
       var dv = document.getElementById("dexView");
-      if (dv && !dv.hidden) hideDex();
+      if (dv && !dv.hidden) { hideDex(); e.stopPropagation(); }
     }, true);
     /* 도감 그림이 준비되면 파트너 카드의 도감 줄도 새로 그린다 */
     dexLoadMeta().then(function () { if (typeof renderStudy === "function") { try { renderStudy(); } catch (err) { /* 무시 */ } } });
