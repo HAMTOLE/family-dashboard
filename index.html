@@ -10155,7 +10155,8 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   var BOARD_FONT_WIDE = 19, BOARD_FONT_NARROW = 17.2;
   function syncRootScale() {
     var b = document.body.classList;
-    var isBoard = !b.contains("view-shelf") && !b.contains("view-kids") && !b.contains("view-study");
+    /* 도감(view-dex)도 학습 화면과 같은 16px 기준을 쓴다 — 2026-12-02 화면 하나만 보이게 바꾸면서 정리 */
+    var isBoard = !b.contains("view-shelf") && !b.contains("view-kids") && !b.contains("view-study") && !b.contains("view-dex");
     var w = window.innerWidth || 1024;
     var px = isBoard ? (w >= 1280 ? BOARD_FONT_WIDE : BOARD_FONT_NARROW) : 16;
     document.documentElement.style.fontSize = px + "px";
@@ -15579,8 +15580,13 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   var gdSub = document.getElementById("gdSub");
   var gdFocus = null;
   var gdWalkers = [];
+  var gdReserve = [];      /* 한 번에 나오지 못한 친구들 — 화면 밖에서 기다렸다가 교대한다 */
   var gdRaf = 0;
   var gdLast = 0;
+  var gdSwapIn = 0;        /* 화면 밖 친구와 교대할 때까지 남은 시간 */
+  /* 동산에 한 번에 나와 노는 친구 수 (2026-12-02)
+     보유 포켓몬이 늘면서 자리가 없어 서로 밀어내기만 하던 것을 줄인다 */
+  var GD_MAX = 12;
 
   function koDate(iso) {
     var p = String(iso || "").split("-");
@@ -15601,12 +15607,97 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     w.el.classList.add("hop");
     setTimeout(function () { if (w.el) w.el.classList.remove("hop"); }, 470);
   }
+  function gdPlace(w, sz) {
+    w.el.style.left = (w.x / sz.w * 100).toFixed(2) + "%";
+    w.el.style.top = (w.y / sz.h * 100).toFixed(2) + "%";
+    w.el.style.zIndex = String(10 + Math.round(w.y / 12));
+  }
+  function gdFace(w, dir) {
+    if (!dir || dir === w.dir) return;
+    w.dir = dir;
+    if (w.flip) w.flip.style.transform = "scaleX(" + dir + ")";
+  }
+  /* 화면 밖에서 교대할 때 그림·이름표를 다음 친구 것으로 바꿔 단다 */
+  function gdFillMon(w, r, delay) {
+    var b = w.el, tip = b.querySelector(".gd-tip");
+    if (w.flip) {
+      var old = w.flip.querySelector("img");
+      var img = pokeImg(r.id, true);
+      img.alt = "";
+      img.style.animationDelay = (-(delay || 0) * 0.63).toFixed(2) + "s";
+      if (old) w.flip.replaceChild(img, old); else w.flip.appendChild(img);
+    }
+    if (tip) {
+      tip.textContent = "";
+      tip.appendChild(el("b", "", r.name));
+      tip.appendChild(el("i", "", r.tip));
+    }
+    b.setAttribute("aria-label", r.name + (r.tip ? ", " + r.tip : ""));
+    w.mon = r;
+  }
+  /* 잔디밭은 앞·가운데·뒤 세 줄 — 그 줄 안에서 자리를 고른다 */
+  var GD_ROWS = [0.655, 0.775, 0.895];
+  /* 잔디밭 안 다음 목적지 — 붐비는 자리는 몇 번 다시 골라 본다 */
   function gdPickTarget(w, sz) {
-    var pad = Math.max(30, w.w * 0.55);
-    w.tx = pad + Math.random() * Math.max(10, sz.w - pad * 2);
-    w.ty = sz.h * (0.60 + Math.random() * 0.31);     /* 잔디밭 안에서만 */
-  }  function gdStep(dt) {
+    var pad = Math.max(26, w.w * 0.46), pick = null, i, j;
+    for (i = 0; i < 4; i++) {
+      var tx = pad + Math.random() * Math.max(10, sz.w - pad * 2);
+      var rowF = GD_ROWS[Math.floor(Math.random() * GD_ROWS.length)];
+      var ty = sz.h * (rowF + (Math.random() - 0.5) * 0.05), near = 0;
+      for (j = 0; j < gdWalkers.length; j++) {
+        var o = gdWalkers[j];
+        if (o === w) continue;
+        if (Math.abs(o.x - tx) < w.w * 0.75 && Math.abs(o.y - ty) < w.w * 0.4) near++;
+      }
+      if (!pick || near < pick.near) pick = { x: tx, y: ty, near: near };
+      if (near === 0) break;
+    }
+    w.tx = pick.x;
+    w.ty = pick.y;
+    w.out = false;
+    w.speed = w.baseSpeed;
+  }
+  /* 화면 가장자리 밖으로 걸어 나가는 목적지 — 장면이 overflow:hidden 이라 밖은 잘려 보인다 */
+  function gdPickExit(w, sz, side) {
+    w.exitSide = side || (w.x < sz.w / 2 ? -1 : 1);
+    w.tx = w.exitSide < 0 ? -w.w * 1.05 : sz.w + w.w * 1.05;
+    w.ty = sz.h * (0.62 + Math.random() * 0.26);
+    w.out = true;
+    w.speed = w.baseSpeed * 2.2;
+  }
+  /* 화면 밖에 닿았다 — 기다리던 친구와 바꿔 타고 반대쪽에서 걸어 들어온다 */
+  function gdTurnOver(w, sz) {
+    var from = w.exitSide || 1;
+    w.el.classList.remove("sel");
+    if (gdReserve.length) {
+      gdReserve.push(w.mon);
+      gdFillMon(w, gdReserve.shift(), 0);
+    }
+    w.x = from < 0 ? sz.w + w.w * 0.7 : -w.w * 0.7;
+    w.y = sz.h * (0.60 + Math.random() * 0.30);
+    w.speed = w.baseSpeed;
+    gdFace(w, from < 0 ? -1 : 1);
+    gdPickTarget(w, sz);
+    gdPlace(w, sz);
+    w.wait = 0.05;
+  }
+  function gdStep(dt) {
     var sz = gdSceneSize(), i, j, w;
+    /* 기다리던 친구가 있으면 몇 초마다 한 마리씩 화면 밖으로 나가 교대한다 */
+    if (gdReserve.length) {
+      gdSwapIn -= dt;
+      if (gdSwapIn <= 0) {
+        gdSwapIn = 6.5 + Math.random() * 3.5;
+        var pickOut = null, pickD = 0;
+        for (i = 0; i < gdWalkers.length; i++) {
+          w = gdWalkers[i];
+          if (w.out) continue;
+          var edgeD = Math.min(w.x + w.w, sz.w + w.w - w.x);
+          if (!pickOut || edgeD < pickD) { pickOut = w; pickD = edgeD; }
+        }
+        if (pickOut) gdPickExit(pickOut, sz);
+      }
+    }
     for (i = 0; i < gdWalkers.length; i++) {
       w = gdWalkers[i];
       if (w.nextHop > 0) {
@@ -15617,42 +15708,42 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       var dx = w.tx - w.x, dy = w.ty - w.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < 3) {
+        if (w.out) { gdTurnOver(w, sz); continue; }
         w.wait = 0.5 + Math.random() * 2.4;
         gdPickTarget(w, sz);
+        /* 가끔은 화면 밖으로 산책을 나갔다가 다시 들어온다 */
+        if (Math.random() < 0.12) gdPickExit(w, sz);
         continue;
       }
       var step = Math.min(dist, w.speed * dt);
       w.x += dx / dist * step;
       w.y += dy / dist * step;
-      if (Math.abs(dx) > 0.6) {
-        var dir = dx > 0 ? 1 : -1;
-        if (dir !== w.dir) {
-          w.dir = dir;
-          if (w.flip) w.flip.style.transform = "scaleX(" + dir + ")";
-        }
-      }
+      if (Math.abs(dx) > 0.6) gdFace(w, dx > 0 ? 1 : -1);
     }
-    /* 서로 겹치지 않게 살짝씩 밀어낸다 */
+    /* 부딪히면 목적지를 새로 고르지 않고 조금만 밀어낸다 — 살짝 겹치는 건 괜찮다 */
     for (i = 0; i < gdWalkers.length; i++) {
       for (j = i + 1; j < gdWalkers.length; j++) {
         var a = gdWalkers[i], b = gdWalkers[j];
-        var minX = Math.max(46, (a.w + b.w) * 0.52);
+        if (a.out || b.out) continue;
+        var minX = Math.max(28, (a.w + b.w) * 0.40);
+        var minY = Math.max(16, Math.min(a.h || a.w, b.h || b.w) * 0.45);
         var ddx = b.x - a.x, ddy = b.y - a.y;
-        if (Math.abs(ddx) < minX && Math.abs(ddy) < minX * 0.5) {
-          var push = (minX - Math.abs(ddx)) * 0.25 * (ddx >= 0 ? 1 : -1);
+        if (Math.abs(ddx) < minX && Math.abs(ddy) < minY) {
+          var push = (minX - Math.abs(ddx)) * 0.34 * (ddx >= 0 ? 1 : -1);
           a.x -= push; b.x += push;
-          if (ddx * (b.tx - a.tx) < 0) { gdPickTarget(a, sz); gdPickTarget(b, sz); }
+          if (ddy) {
+            var pushY = (minY - Math.abs(ddy)) * 0.3 * (ddy >= 0 ? 1 : -1);
+            a.y -= pushY; b.y += pushY;
+          }
         }
       }
     }
     for (i = 0; i < gdWalkers.length; i++) {
       w = gdWalkers[i];
-      var padX = Math.max(16, w.w * 0.42);
-      w.x = Math.max(padX, Math.min(sz.w - padX, w.x));
-      w.y = Math.max(sz.h * 0.56, Math.min(sz.h * 0.94, w.y));
-      w.el.style.left = (w.x / sz.w * 100).toFixed(2) + "%";
-      w.el.style.top = (w.y / sz.h * 100).toFixed(2) + "%";
-      w.el.style.zIndex = String(10 + Math.round(w.y / 12));
+      /* 가장자리 밖으로도 걸어 나갈 수 있게 넉넉히 — 장면 밖은 잘려서 보이지 않는다 */
+      w.x = Math.max(-w.w * 1.2, Math.min(sz.w + w.w * 1.2, w.x));
+      w.y = Math.max(sz.h * 0.56, Math.min(sz.h * 0.95, w.y));
+      gdPlace(w, sz);
     }
   }
   function gdLoop(t) {
@@ -15713,10 +15804,27 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       r.tip = (r.owners.length ? r.owners.join(" · ") + " · " : "") + st;
     });
 
-    if (gdEmpty) gdEmpty.hidden = list.length > 0;
-    if (gdSub) gdSub.textContent = list.length ? ("함께 사는 친구 " + list.length + "마리") : "아직 비어 있어요";
     var sz = gdSceneSize();
-    list.forEach(function (r, i) {
+    /* 좁은 화면(폰)에서는 동산이 좁으니 그만큼 적게 — 넓은 태블릿은 GD_MAX 마리까지 */
+    var cap = Math.max(6, Math.min(GD_MAX, Math.round(sz.w / 105) * 2));
+    if (gdEmpty) gdEmpty.hidden = list.length > 0;
+    if (gdSub) {
+      var subTxt = list.length ? ("함께 사는 친구 " + list.length + "마리") : "아직 비어 있어요";
+      /* 좁은 화면에서는 제목이 잘리지 않게 숫자만 (2026-12-02) */
+      if (list.length > cap && sz.w >= 520) subTxt += " · 한 번에 " + cap + "마리";
+      gdSub.textContent = subTxt;
+    }
+    /* 한 번에 cap 마리만 나온다 — 넘는 친구는 화면 밖에서 기다렸다가 교대한다.
+       열 때마다 순서를 섞어 같은 친구들만 나오지 않게 한다 */
+    var order = list.slice(), si, sj, tmp;
+    for (si = order.length - 1; si > 0; si--) {
+      sj = Math.floor(Math.random() * (si + 1));
+      tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
+    }
+    var showList = order.slice(0, cap);
+    gdReserve = order.slice(cap);
+    gdSwapIn = 5.5;
+    showList.forEach(function (r, i) {
       var b = el("button", "gd-mon");
       b.type = "button";
       var flip = el("span", "gd-flip");
@@ -15737,16 +15845,21 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       });
       gdGround.appendChild(b);
 
-      /* 잔디밭 여기저기에서 저마다 다른 속도로 걷는다 */
-      var fx = 0.10 + 0.80 * (((i * 0.37) + 0.09) % 1);
-      var fy = 0.60 + 0.31 * (((i * 0.53) + 0.12) % 1);
+      /* 잔디밭에 고르게 흩어 놓고, 저마다 다른 속도로 걷는다 */
+      var cols = Math.max(2, Math.ceil(showList.length / 3));
+      var fx = ((i % cols) + 0.5 + (Math.random() - 0.5) * 0.3) / cols;
+      var fy = GD_ROWS[Math.floor(i / cols) % GD_ROWS.length] + (Math.random() - 0.5) * 0.04;
+      fx = Math.max(0.06, Math.min(0.94, fx));
+      fy = Math.max(0.60, Math.min(0.93, fy));
+      var sp = 15 + Math.random() * 15;
       var w = {
-        el: b, flip: flip,
+        el: b, flip: flip, mon: r,
         x: fx * sz.w, y: fy * sz.h,
         tx: fx * sz.w, ty: fy * sz.h,
-        speed: 16 + Math.random() * 16,
+        speed: sp, baseSpeed: sp,
         wait: Math.random() * 1.6,
         dir: 1,
+        out: false, exitSide: 1,
         nextHop: 1.6 + Math.random() * 4,
         w: 64
       };
@@ -15755,10 +15868,9 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       gdWalkers.push(w);
       setTimeout(function () {
         w.w = Math.max(36, b.offsetWidth || 64);
+        w.h = Math.max(36, b.offsetHeight || 64);
         gdPickTarget(w, gdSceneSize());
-        var d = w.tx >= w.x ? 1 : -1;
-        w.dir = d;
-        flip.style.transform = "scaleX(" + d + ")";
+        gdFace(w, w.tx >= w.x ? 1 : -1);
       }, 60);
     });
     gdStartWalk();
@@ -18740,6 +18852,10 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (svModal && !svModal.hidden) { closeSvModal(); return; }
     if (svInline && !svInline.hidden) { closeSvInline(); return; }
     if (favModal && !favModal.hidden) { closeFavs(); return; }
+    /* 동산·도감은 자기 Esc(닫기 → 학습 공간)를 따로 쓴다 — 여기서 오늘 보드로 튀지 않게 (2026-12-02) */
+    if (typeof gdModal !== "undefined" && gdModal && !gdModal.hidden) return;
+    var dxv = document.getElementById("dexView");
+    if (dxv && !dxv.hidden) return;
     if (studyOpenState) { showBoard(true); return; }
     if (!kidsOpenState) return;
     if (typeof tgEl !== "undefined" && tgEl.input && document.activeElement === tgEl.input) return;   // 입력 중에는 Esc로 나가지 않게
@@ -19431,8 +19547,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (typeof kidsView !== "undefined" && kidsView) kidsView.hidden = true;
     if (studyView) studyView.hidden = true;
     dex.hidden = false;
-    document.body.classList.remove("view-shelf", "view-kids");
-    document.body.classList.add("view-dex");
+    v3SetView("dex");        /* 도감도 화면 하나만 — 학습 공간은 함께 닫는다 */
     renderDex();
     dexLoadMeta().then(function () { if (!dex.hidden) renderDex(); });
     syncRootScale();
@@ -19443,8 +19558,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (!dex || dex.hidden) return false;
     closeDexDetail();
     dex.hidden = true;
-    document.body.classList.remove("view-dex");
-    if (studyView) studyView.hidden = false;
+    v3SetView("study");      /* 도감은 학습 공간에서 열리므로 돌아갈 곳도 학습 공간 */
     renderStudy();
     if (dexFocus && dexFocus.focus && document.body.contains(dexFocus)) {
       try { dexFocus.focus({ preventScroll: true }); } catch (err) { /* 무시 */ }
@@ -19539,6 +19653,33 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     });
   }
 
+  /* ---------- 화면은 언제나 하나만 (2026-12-02) ----------
+     화면마다 따로 body 클래스를 붙이고 따로 hidden 을 풀던 탓에,
+     공부 DB 에서 책장·은호로 넘어가면 두 화면이 좌우로 반씩 나뉘어 함께 보였다
+     (.board 가 flex row 라 보이는 화면끼리 폭을 나눠 갖는다).
+     어느 화면으로 가든 이 함수 하나가 나머지 화면을 모두 닫는다. */
+  var V3_VIEW_CLASS = { board: "", shelf: "view-shelf", kids: "view-kids", study: "view-study", studydb: "view-studydb", dex: "view-dex" };
+  var V3_VIEW_ID = { shelf: "shelfView", kids: "kidsView", study: "studyView", studydb: "studyDbView", dex: "dexView" };
+  var V3_VIEW_IDS = ["shelfView", "kidsView", "studyView", "studyDbView", "dexView"];
+  function v3SetView(name) {
+    var keep = V3_VIEW_ID[name] || "";
+    V3_VIEW_IDS.forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.hidden = (id !== keep);
+    });
+    if (boardGrid) boardGrid.hidden = !!keep;
+    Object.keys(V3_VIEW_CLASS).forEach(function (k) {
+      if (V3_VIEW_CLASS[k]) document.body.classList.remove(V3_VIEW_CLASS[k]);
+    });
+    if (V3_VIEW_CLASS[name]) document.body.classList.add(V3_VIEW_CLASS[name]);
+    /* 그 화면을 떠나면 그 위에 떠 있던 팝업도 함께 닫는다 */
+    if (name !== "study" && name !== "dex") {
+      try { if (typeof closeGarden === "function") closeGarden(); } catch (err) { /* 무시 */ }
+      try { if (typeof closeDexDetail === "function") closeDexDetail(); } catch (err) { /* 무시 */ }
+    }
+    syncRootScale();
+  }
+
   /* ---------- 도크: 오늘 · 책장 · 은호 · 학습 ---------- */
   var v3DockToday = document.getElementById("dockToday");
   function v3DockSet(active) {
@@ -19552,9 +19693,9 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   }
   if (v3DockToday) v3DockToday.addEventListener("click", function () { showBoard(true); });
   var v3ShowShelf0 = showShelf, v3ShowKids0 = showKids, v3ShowStudy0 = showStudy;
-  showShelf = function (u) { v3ShowShelf0(u); v3DockSet("dockShelf"); };
-  showKids = function (u) { v3ShowKids0(u); v3DockSet("dockKids"); };
-  showStudy = function (u) { v3ShowStudy0(u); if (studyDbView && !studyDbView.hidden) { studyDbView.hidden = true; document.body.classList.remove("view-studydb"); } v3DockSet("dockStudy"); };
+  showShelf = function (u) { v3ShowShelf0(u); v3SetView("shelf"); v3DockSet("dockShelf"); };
+  showKids = function (u) { v3ShowKids0(u); v3SetView("kids"); v3DockSet("dockKids"); };
+  showStudy = function (u) { v3ShowStudy0(u); v3SetView("study"); v3DockSet("dockStudy"); };
 
   /* =====================================================================
      1. 메인 보드 — 오늘의 문제 잠금 · 독서 카드 · 캐릭터 XP 문구
@@ -20191,13 +20332,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
 
   function v3ShowStudyDB(updateHash) {
     if (!studyDbView) return;
-    document.body.classList.add("view-studydb");
-    document.body.classList.remove("view-study", "view-kids", "view-shelf");
-    boardGrid.hidden = true;
-    shelfView.hidden = true;
-    kidsView.hidden = true;
-    studyView.hidden = true;
-    studyDbView.hidden = false;
+    v3SetView("studydb");     /* 공부 DB 로 갈 때 책장·은호·학습·도감은 함께 닫는다 */
     renderStudyDB();
     syncRootScale();
     if (updateHash !== false) { try { history.replaceState(null, "", "#studydb"); } catch (err) { /* 무시 */ } }
@@ -20210,7 +20345,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   }
 
   var v3ShowBoard0 = showBoard;
-  showBoard = function (u) { v3HideStudyDB(); v3ShowBoard0(u); v3DockSet("dockToday"); };
+  showBoard = function (u) { v3ShowBoard0(u); v3SetView("board"); v3DockSet("dockToday"); };
 
   var V3_PAL = {
     kor: [["#C0443F", "#8A2622", "#F6B7A3"], ["#B04A62", "#7C2C41", "#F0A6BC"], ["#D2723C", "#96471F", "#F3C598"], ["#A8562E", "#6E3418", "#E9BB92"]],
