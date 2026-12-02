@@ -15637,23 +15637,14 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   }
   /* 잔디밭은 앞·가운데·뒤 세 줄 — 그 줄 안에서 자리를 고른다 */
   var GD_ROWS = [0.655, 0.775, 0.895];
-  /* 잔디밭 안 다음 목적지 — 붐비는 자리는 몇 번 다시 골라 본다 */
+  /* 다음 목적지 — 자기 자리(home) 근처를 조금씩 바꿔 걷는다.
+     자리마다 반경을 정해 두어 12마리가 한 곳으로 몰리지 않는다 (2026-12-02) */
   function gdPickTarget(w, sz) {
-    var pad = Math.max(26, w.w * 0.46), pick = null, i, j;
-    for (i = 0; i < 4; i++) {
-      var tx = pad + Math.random() * Math.max(10, sz.w - pad * 2);
-      var rowF = GD_ROWS[Math.floor(Math.random() * GD_ROWS.length)];
-      var ty = sz.h * (rowF + (Math.random() - 0.5) * 0.05), near = 0;
-      for (j = 0; j < gdWalkers.length; j++) {
-        var o = gdWalkers[j];
-        if (o === w) continue;
-        if (Math.abs(o.x - tx) < w.w * 0.75 && Math.abs(o.y - ty) < w.w * 0.4) near++;
-      }
-      if (!pick || near < pick.near) pick = { x: tx, y: ty, near: near };
-      if (near === 0) break;
-    }
-    w.tx = pick.x;
-    w.ty = pick.y;
+    var pad = Math.max(24, w.w * 0.46);
+    var lo = Math.max(pad, w.hx - w.radX), hi = Math.min(sz.w - pad, w.hx + w.radX);
+    if (hi < lo) hi = lo;
+    w.tx = lo + Math.random() * (hi - lo);
+    w.ty = w.hy + (Math.random() - 0.5) * 2 * w.radY;
     w.out = false;
     w.speed = w.baseSpeed;
   }
@@ -15667,16 +15658,17 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   }
   /* 화면 밖에 닿았다 — 기다리던 친구와 바꿔 타고 반대쪽에서 걸어 들어온다 */
   function gdTurnOver(w, sz) {
-    var from = w.exitSide || 1;
+    var fromLeft = w.hx < sz.w / 2;      /* 자기 자리와 가까운 쪽 가장자리로 들어온다 */
     w.el.classList.remove("sel");
-    if (gdReserve.length) {
+    if (w.swapNext && gdReserve.length) {
       gdReserve.push(w.mon);
       gdFillMon(w, gdReserve.shift(), 0);
     }
-    w.x = from < 0 ? sz.w + w.w * 0.7 : -w.w * 0.7;
-    w.y = sz.h * (0.60 + Math.random() * 0.30);
+    w.swapNext = false;
+    w.x = fromLeft ? -w.w * 0.7 : sz.w + w.w * 0.7;
+    w.y = w.hy;
     w.speed = w.baseSpeed;
-    gdFace(w, from < 0 ? -1 : 1);
+    gdFace(w, fromLeft ? 1 : -1);
     gdPickTarget(w, sz);
     gdPlace(w, sz);
     w.wait = 0.05;
@@ -15687,7 +15679,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (gdReserve.length) {
       gdSwapIn -= dt;
       if (gdSwapIn <= 0) {
-        gdSwapIn = 6.5 + Math.random() * 3.5;
+        gdSwapIn = 9 + Math.random() * 6;
         var pickOut = null, pickD = 0;
         for (i = 0; i < gdWalkers.length; i++) {
           w = gdWalkers[i];
@@ -15695,7 +15687,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
           var edgeD = Math.min(w.x + w.w, sz.w + w.w - w.x);
           if (!pickOut || edgeD < pickD) { pickOut = w; pickD = edgeD; }
         }
-        if (pickOut) gdPickExit(pickOut, sz);
+        if (pickOut) { gdPickExit(pickOut, sz); pickOut.swapNext = true; }   /* 나간 자리에는 기다리던 친구가 들어온다 */
       }
     }
     for (i = 0; i < gdWalkers.length; i++) {
@@ -15711,8 +15703,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         if (w.out) { gdTurnOver(w, sz); continue; }
         w.wait = 0.5 + Math.random() * 2.4;
         gdPickTarget(w, sz);
-        /* 가끔은 화면 밖으로 산책을 나갔다가 다시 들어온다 */
-        if (Math.random() < 0.12) gdPickExit(w, sz);
+            if (Math.random() < 0.07) gdPickExit(w, sz);   /* 가끔 산책 나갔다 그대로 다시 들어온다 */
         continue;
       }
       var step = Math.min(dist, w.speed * dt);
@@ -15726,7 +15717,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         var a = gdWalkers[i], b = gdWalkers[j];
         if (a.out || b.out) continue;
         var minX = Math.max(28, (a.w + b.w) * 0.40);
-        var minY = Math.max(16, Math.min(a.h || a.w, b.h || b.w) * 0.45);
+        var minY = Math.max(14, Math.min(a.h || a.w, b.h || b.w) * 0.32);
         var ddx = b.x - a.x, ddy = b.y - a.y;
         if (Math.abs(ddx) < minX && Math.abs(ddy) < minY) {
           var push = (minX - Math.abs(ddx)) * 0.34 * (ddx >= 0 ? 1 : -1);
@@ -15823,7 +15814,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     }
     var showList = order.slice(0, cap);
     gdReserve = order.slice(cap);
-    gdSwapIn = 5.5;
+    gdSwapIn = 7;
     showList.forEach(function (r, i) {
       var b = el("button", "gd-mon");
       b.type = "button";
@@ -15845,10 +15836,14 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       });
       gdGround.appendChild(b);
 
-      /* 잔디밭에 고르게 흩어 놓고, 저마다 다른 속도로 걷는다 */
-      var cols = Math.max(2, Math.ceil(showList.length / 3));
-      var fx = ((i % cols) + 0.5 + (Math.random() - 0.5) * 0.3) / cols;
-      var fy = GD_ROWS[Math.floor(i / cols) % GD_ROWS.length] + (Math.random() - 0.5) * 0.04;
+      /* 잔디밭 세 줄에 칸을 나눠 서고, 제 칸 근처에서만 걷는다 */
+      var cols = Math.max(2, Math.ceil(showList.length / GD_ROWS.length));
+      var slotW = sz.w / cols;
+      var rowIdx = Math.floor(i / cols) % GD_ROWS.length;
+      var hx = (i % cols + 0.5) * slotW + (Math.random() - 0.5) * slotW * 0.18;
+      hx = Math.max(sz.w * 0.13, Math.min(sz.w * 0.87, hx));   /* 가장자리에 반쯤 걸쳐 서지 않게 */
+      var hy = sz.h * (GD_ROWS[rowIdx] + (Math.random() - 0.5) * 0.03);
+      var fx = hx / sz.w, fy = hy / sz.h;
       fx = Math.max(0.06, Math.min(0.94, fx));
       fy = Math.max(0.60, Math.min(0.93, fy));
       var sp = 15 + Math.random() * 15;
@@ -15856,6 +15851,8 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         el: b, flip: flip, mon: r,
         x: fx * sz.w, y: fy * sz.h,
         tx: fx * sz.w, ty: fy * sz.h,
+        hx: fx * sz.w, hy: fy * sz.h,
+        radX: Math.max(28, Math.min(slotW * 0.34, Math.min(hx, sz.w - hx) * 0.6)), radY: sz.h * 0.028,
         speed: sp, baseSpeed: sp,
         wait: Math.random() * 1.6,
         dir: 1,
