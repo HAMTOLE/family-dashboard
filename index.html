@@ -4526,17 +4526,28 @@
     border: 3px solid var(--g-line);
     border-radius: 10px;
     overflow: hidden;
-    background: linear-gradient(180deg, #AFE2F6 0%, #CFF0FB 36%, #EAF7E4 47%, #C7E9A6 49%, #A6DB8A 72%, #8CCB70 100%);
+    background: linear-gradient(180deg, #AFE2F6 0%, #D2F2FC 11%, #EBF8DC 13%, #C2EBA1 14%, #A3DC84 40%, #88CD66 72%, #6EBE4A 100%);
     box-shadow: inset 0 0 0 3px #FFFDF4, 2px 2px 0 rgba(34, 48, 63, .2);
   }
   [data-theme="dark"] .gd-scene {
-    background: linear-gradient(180deg, #1D3446 0%, #26455A 44%, #2B4A3A 48%, #294532 70%, #233C2B 100%);
+    background: linear-gradient(180deg, #182C3D 0%, #1E374C 11%, #223D2C 13%, #1F3A27 14%, #1B3322 40%, #172D1E 72%, #122417 100%);
     box-shadow: inset 0 0 0 3px #3A4658, 2px 2px 0 rgba(0, 0, 0, .4);
   }
+  .gd-fence {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 13.5%;
+    height: 3px;
+    background: #5E943E;
+    opacity: .35;
+    pointer-events: none;
+  }
+  [data-theme="dark"] .gd-fence { background: #355C24; }
   .gd-cloud {
     position: absolute;
-    height: clamp(9px, 1.5vh, 16px);
-    width: clamp(38px, 4.4vw, 74px);
+    height: clamp(8px, 1.2vh, 12px);
+    width: clamp(32px, 3.8vw, 56px);
     background: #FFFFFF;
     border-radius: 2px;
     opacity: .95;
@@ -4545,9 +4556,9 @@
   .gd-cloud::before, .gd-cloud::after { content: ""; position: absolute; background: #FFFFFF; border-radius: 2px; }
   .gd-cloud::before { left: 18%; top: -70%; width: 44%; height: 78%; }
   .gd-cloud::after { left: 56%; top: -40%; width: 34%; height: 60%; }
-  .gd-cloud.c1 { left: 7%; top: 9%; }
-  .gd-cloud.c2 { left: 44%; top: 5%; width: clamp(46px, 5.6vw, 94px); animation-delay: -7s; animation-duration: 30s; }
-  .gd-cloud.c3 { left: 73%; top: 15%; width: clamp(30px, 3.4vw, 58px); animation-delay: -14s; animation-duration: 27s; }
+  .gd-cloud.c1 { left: 7%; top: 3%; }
+  .gd-cloud.c2 { left: 44%; top: 2%; width: clamp(38px, 4.6vw, 70px); animation-delay: -7s; animation-duration: 30s; }
+  .gd-cloud.c3 { left: 73%; top: 4%; width: clamp(24px, 2.8vw, 44px); animation-delay: -14s; animation-duration: 27s; }
   [data-theme="dark"] .gd-cloud, [data-theme="dark"] .gd-cloud::before, [data-theme="dark"] .gd-cloud::after { background: #DCE8F2; opacity: .28; }
   @keyframes gd-drift {
     0%, 100% { transform: translateX(0); }
@@ -4555,26 +4566,26 @@
   }
   .gd-sun {
     position: absolute;
-    right: 7%;
-    top: 8%;
-    width: clamp(26px, 3.2vh, 48px);
-    height: clamp(26px, 3.2vh, 48px);
+    right: 5%;
+    top: 2%;
+    width: clamp(18px, 2.2vh, 32px);
+    height: clamp(18px, 2.2vh, 32px);
     background: #FFE07A;
-    border: 3px solid #F0B33A;
+    border: 2px solid #F0B33A;
     border-radius: 4px;
-    box-shadow: 0 0 0 clamp(4px, .5vh, 8px) rgba(255, 224, 122, .32);
+    box-shadow: 0 0 0 clamp(3px, .4vh, 6px) rgba(255, 224, 122, .32);
   }
   [data-theme="dark"] .gd-sun { background: #E9C766; border-color: #8C6C22; box-shadow: 0 0 0 clamp(4px, .5vh, 8px) rgba(233, 199, 102, .16); }
   .gd-grass {
     position: absolute;
     left: 0;
     right: 0;
-    top: 48%;
+    top: 14%;
     bottom: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .55) 1px, transparent 1.8px) 0 0 / clamp(13px, 1.5vw, 20px) clamp(13px, 1.5vw, 20px);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .45) 1px, transparent 1.8px) 0 0 / clamp(13px, 1.5vw, 20px) clamp(13px, 1.5vw, 20px);
   }
-  [data-theme="dark"] .gd-grass { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .07) 1px, transparent 1.8px) 0 0 / clamp(13px, 1.5vw, 20px) clamp(13px, 1.5vw, 20px); }
+  [data-theme="dark"] .gd-grass { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06) 1px, transparent 1.8px) 0 0 / clamp(13px, 1.5vw, 20px) clamp(13px, 1.5vw, 20px); }
   .gd-flower {
     position: absolute;
     width: clamp(5px, .55vw, 8px);
@@ -4611,10 +4622,10 @@
   .gd-mon img {
     position: relative;
     z-index: 1;
-    height: clamp(50px, 12.4vh, 148px);
+    height: clamp(36px, 7.6vh, 66px);
     width: auto;
     image-rendering: pixelated;
-    filter: drop-shadow(0 3px 0 rgba(34, 48, 63, .16));
+    filter: drop-shadow(0 2px 0 rgba(34, 48, 63, .16));
     animation: gd-bob 2.9s ease-in-out infinite;
   }
   /* 좌우 방향 전환은 그림만 뒤집고, 이름표는 그대로 둔다 */
@@ -9828,12 +9839,17 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       <span class="gd-cloud c1" aria-hidden="true"></span>
       <span class="gd-cloud c2" aria-hidden="true"></span>
       <span class="gd-cloud c3" aria-hidden="true"></span>
+      <span class="gd-fence" aria-hidden="true"></span>
       <span class="gd-grass" aria-hidden="true"></span>
-      <span class="gd-flower" style="left:12%;top:58%;background:#FFD9E8" aria-hidden="true"></span>
-      <span class="gd-flower" style="left:34%;top:53%;background:#FFF0A8" aria-hidden="true"></span>
-      <span class="gd-flower" style="left:57%;top:56%;background:#FFD9E8" aria-hidden="true"></span>
-      <span class="gd-flower" style="left:79%;top:53%;background:#FFF0A8" aria-hidden="true"></span>
-      <span class="gd-flower" style="left:91%;top:59%;background:#D9E8FF" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:12%;top:24%;background:#FFD9E8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:82%;top:20%;background:#FFF0A8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:28%;top:38%;background:#D9E8FF" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:68%;top:34%;background:#FFD9E8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:15%;top:58%;background:#FFF0A8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:52%;top:52%;background:#FFD9E8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:88%;top:62%;background:#D9E8FF" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:34%;top:78%;background:#FFF0A8" aria-hidden="true"></span>
+      <span class="gd-flower" style="left:74%;top:82%;background:#FFD9E8" aria-hidden="true"></span>
       <div class="gd-ground" id="gdGround"></div>
       <div class="gd-empty" id="gdEmpty">
         <span class="em" aria-hidden="true">🥚</span>
@@ -10750,6 +10766,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       var key = (typeof r === "string") ? r : (r && r.key);
       if (!key || !findPartner(String(key))) return;
       var at = (r && typeof r === "object" && isIsoDate(r.at)) ? r.at : "";
+      if (at === "2026-11-10") return;   /* 2026-11-10 초기 테스트 더미는 거른다 */
       var found = null;
       for (var i = 0; i < out.ranch.length; i++) {
         if (out.ranch[i] && out.ranch[i].key === String(key)) { found = out.ranch[i]; break; }
@@ -14892,6 +14909,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         var key = (typeof r === "string") ? r : (r && r.key);
         if (!key || !findPartner(String(key)) || ranchHasIn(out, String(key))) return;
         var at = (r && typeof r === "object" && isIsoDate(r.at)) ? r.at : "";
+        if (at === "2026-11-10") return;   /* 2026-11-10 초기 테스트 더미는 거른다 */
         out.ranch.push({ key: String(key), at: at });
       });
     }
@@ -15580,13 +15598,9 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   var gdSub = document.getElementById("gdSub");
   var gdFocus = null;
   var gdWalkers = [];
-  var gdReserve = [];      /* 한 번에 나오지 못한 친구들 — 화면 밖에서 기다렸다가 교대한다 */
   var gdRaf = 0;
   var gdLast = 0;
-  var gdSwapIn = 0;        /* 화면 밖 친구와 교대할 때까지 남은 시간 */
-  /* 동산에 한 번에 나와 노는 친구 수 (2026-12-02)
-     보유 포켓몬이 늘면서 자리가 없어 서로 밀어내기만 하던 것을 줄인다 */
-  var GD_MAX = 12;
+  var GD_MAX = 14;
 
   function koDate(iso) {
     var p = String(iso || "").split("-");
@@ -15610,132 +15624,83 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   function gdPlace(w, sz) {
     w.el.style.left = (w.x / sz.w * 100).toFixed(2) + "%";
     w.el.style.top = (w.y / sz.h * 100).toFixed(2) + "%";
-    w.el.style.zIndex = String(10 + Math.round(w.y / 12));
+    w.el.style.zIndex = String(10 + Math.round(w.y));
+    /* 자연스러운 원근감: 뒤쪽(위쪽 18%)은 0.84배, 앞쪽(아래쪽 92%)은 1.06배 */
+    var depthRatio = Math.max(0, Math.min(1, (w.y - sz.h * 0.18) / (sz.h * 0.74)));
+    var scale = 0.84 + depthRatio * 0.22;
+    var dir = w.dir || 1;
+    if (w.flip) w.flip.style.transform = "scale(" + (dir * scale).toFixed(3) + ", " + scale.toFixed(3) + ")";
   }
   function gdFace(w, dir) {
     if (!dir || dir === w.dir) return;
     w.dir = dir;
-    if (w.flip) w.flip.style.transform = "scaleX(" + dir + ")";
+    gdPlace(w, gdSceneSize());
   }
-  /* 화면 밖에서 교대할 때 그림·이름표를 다음 친구 것으로 바꿔 단다 */
-  function gdFillMon(w, r, delay) {
-    var b = w.el, tip = b.querySelector(".gd-tip");
-    if (w.flip) {
-      var old = w.flip.querySelector("img");
-      var img = pokeImg(r.id, true);
-      img.alt = "";
-      img.style.animationDelay = (-(delay || 0) * 0.63).toFixed(2) + "s";
-      if (old) w.flip.replaceChild(img, old); else w.flip.appendChild(img);
-    }
-    if (tip) {
-      tip.textContent = "";
-      tip.appendChild(el("b", "", r.name));
-      tip.appendChild(el("i", "", r.tip));
-    }
-    b.setAttribute("aria-label", r.name + (r.tip ? ", " + r.tip : ""));
-    w.mon = r;
-  }
-  /* 잔디밭은 앞·가운데·뒤 세 줄 — 그 줄 안에서 자리를 고른다 */
-  var GD_ROWS = [0.655, 0.775, 0.895];
-  /* 다음 목적지 — 자기 자리(home) 근처를 조금씩 바꿔 걷는다.
-     자리마다 반경을 정해 두어 12마리가 한 곳으로 몰리지 않는다 (2026-12-02) */
+
+  /* 다음 목적지 — 잔디밭 전체(18%~92%)를 느긋하고 자연스럽게 거닌다 */
   function gdPickTarget(w, sz) {
-    var pad = Math.max(24, w.w * 0.46);
-    var lo = Math.max(pad, w.hx - w.radX), hi = Math.min(sz.w - pad, w.hx + w.radX);
-    if (hi < lo) hi = lo;
-    w.tx = lo + Math.random() * (hi - lo);
-    w.ty = w.hy + (Math.random() - 0.5) * 2 * w.radY;
-    w.out = false;
-    w.speed = w.baseSpeed;
+    var padX = Math.max(24, w.w * 0.45);
+    var minX = padX, maxX = sz.w - padX;
+    var minY = sz.h * 0.18, maxY = sz.h * 0.92;
+    var angle = Math.random() * Math.PI * 2;
+    var dist = 70 + Math.random() * Math.min(sz.w * 0.5, 260);
+    var tx = w.x + Math.cos(angle) * dist;
+    var ty = w.y + Math.sin(angle) * dist * 0.55;
+    if (tx < minX) tx = minX + Math.random() * (sz.w * 0.35);
+    else if (tx > maxX) tx = maxX - Math.random() * (sz.w * 0.35);
+    if (ty < minY) ty = minY + Math.random() * (sz.h * 0.3);
+    else if (ty > maxY) ty = maxY - Math.random() * (sz.h * 0.3);
+    w.tx = Math.max(minX, Math.min(maxX, tx));
+    w.ty = Math.max(minY, Math.min(maxY, ty));
+    w.speed = 13 + Math.random() * 10; /* 13~23 px/s (편안한 걸음걸이) */
   }
-  /* 화면 가장자리 밖으로 걸어 나가는 목적지 — 장면이 overflow:hidden 이라 밖은 잘려 보인다 */
-  function gdPickExit(w, sz, side) {
-    w.exitSide = side || (w.x < sz.w / 2 ? -1 : 1);
-    w.tx = w.exitSide < 0 ? -w.w * 1.05 : sz.w + w.w * 1.05;
-    w.ty = sz.h * (0.62 + Math.random() * 0.26);
-    w.out = true;
-    w.speed = w.baseSpeed * 2.2;
-  }
-  /* 화면 밖에 닿았다 — 기다리던 친구와 바꿔 타고 반대쪽에서 걸어 들어온다 */
-  function gdTurnOver(w, sz) {
-    var fromLeft = w.hx < sz.w / 2;      /* 자기 자리와 가까운 쪽 가장자리로 들어온다 */
-    w.el.classList.remove("sel");
-    if (w.swapNext && gdReserve.length) {
-      gdReserve.push(w.mon);
-      gdFillMon(w, gdReserve.shift(), 0);
-    }
-    w.swapNext = false;
-    w.x = fromLeft ? -w.w * 0.7 : sz.w + w.w * 0.7;
-    w.y = w.hy;
-    w.speed = w.baseSpeed;
-    gdFace(w, fromLeft ? 1 : -1);
-    gdPickTarget(w, sz);
-    gdPlace(w, sz);
-    w.wait = 0.05;
-  }
+
   function gdStep(dt) {
     var sz = gdSceneSize(), i, j, w;
-    /* 기다리던 친구가 있으면 몇 초마다 한 마리씩 화면 밖으로 나가 교대한다 */
-    if (gdReserve.length) {
-      gdSwapIn -= dt;
-      if (gdSwapIn <= 0) {
-        gdSwapIn = 9 + Math.random() * 6;
-        var pickOut = null, pickD = 0;
-        for (i = 0; i < gdWalkers.length; i++) {
-          w = gdWalkers[i];
-          if (w.out) continue;
-          var edgeD = Math.min(w.x + w.w, sz.w + w.w - w.x);
-          if (!pickOut || edgeD < pickD) { pickOut = w; pickD = edgeD; }
-        }
-        if (pickOut) { gdPickExit(pickOut, sz); pickOut.swapNext = true; }   /* 나간 자리에는 기다리던 친구가 들어온다 */
-      }
-    }
     for (i = 0; i < gdWalkers.length; i++) {
       w = gdWalkers[i];
       if (w.nextHop > 0) {
         w.nextHop -= dt;
-        if (w.nextHop <= 0) { gdHop(w); w.nextHop = 2.6 + Math.random() * 4.2; }
+        if (w.nextHop <= 0) { gdHop(w); w.nextHop = 3.2 + Math.random() * 5.0; }
       }
       if (w.wait > 0) { w.wait -= dt; continue; }
       var dx = w.tx - w.x, dy = w.ty - w.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 3) {
-        if (w.out) { gdTurnOver(w, sz); continue; }
-        w.wait = 0.5 + Math.random() * 2.4;
+      if (dist < 4) {
+        w.wait = 1.6 + Math.random() * 3.4; /* 도착 후 1.6~5.0초 제자리 쉬기 */
+        if (Math.random() < 0.25) gdHop(w);
         gdPickTarget(w, sz);
-            if (Math.random() < 0.07) gdPickExit(w, sz);   /* 가끔 산책 나갔다 그대로 다시 들어온다 */
         continue;
       }
       var step = Math.min(dist, w.speed * dt);
       w.x += dx / dist * step;
       w.y += dy / dist * step;
-      if (Math.abs(dx) > 0.6) gdFace(w, dx > 0 ? 1 : -1);
+      if (Math.abs(dx) > 0.5) gdFace(w, dx > 0 ? 1 : -1);
     }
-    /* 부딪히면 목적지를 새로 고르지 않고 조금만 밀어낸다 — 살짝 겹치는 건 괜찮다 */
+    /* 같은 깊이(y)에서 너무 가까이 부딪히면 부드럽게 비껴선다 */
     for (i = 0; i < gdWalkers.length; i++) {
       for (j = i + 1; j < gdWalkers.length; j++) {
         var a = gdWalkers[i], b = gdWalkers[j];
-        var minX = Math.max(28, (a.w + b.w) * 0.40);
-        var minY = Math.max(14, Math.min(a.h || a.w, b.h || b.w) * 0.32);
+        var minX = Math.max(22, (a.w + b.w) * 0.32);
+        var minY = Math.max(10, Math.min(a.h || a.w, b.h || b.w) * 0.22);
         var ddx = b.x - a.x, ddy = b.y - a.y;
         if (Math.abs(ddx) < minX && Math.abs(ddy) < minY) {
-          var push = (minX - Math.abs(ddx)) * 0.34 * (ddx >= 0 ? 1 : -1);
-          a.x -= push; b.x += push;
-          if (ddy) {
-            var pushY = (minY - Math.abs(ddy)) * 0.3 * (ddy >= 0 ? 1 : -1);
-            a.y -= pushY; b.y += pushY;
-          }
+          var pushX = (minX - Math.abs(ddx)) * 0.16 * (ddx >= 0 ? 1 : -1);
+          var pushY = (minY - Math.abs(ddy)) * 0.16 * (ddy >= 0 ? 1 : -1);
+          a.x -= pushX; b.x += pushX;
+          a.y -= pushY; b.y += pushY;
         }
       }
     }
     for (i = 0; i < gdWalkers.length; i++) {
       w = gdWalkers[i];
-      /* 가장자리 밖으로도 걸어 나갈 수 있게 넉넉히 — 장면 밖은 잘려서 보이지 않는다 */
-      w.x = Math.max(-w.w * 1.2, Math.min(sz.w + w.w * 1.2, w.x));
-      w.y = Math.max(sz.h * 0.56, Math.min(sz.h * 0.95, w.y));
+      var padX = Math.max(24, w.w * 0.45);
+      w.x = Math.max(padX, Math.min(sz.w - padX, w.x));
+      w.y = Math.max(sz.h * 0.18, Math.min(sz.h * 0.92, w.y));
       gdPlace(w, sz);
     }
   }
+
   function gdLoop(t) {
     if (!gdModal || gdModal.hidden) { gdRaf = 0; return; }
     var dt = gdLast ? Math.min(.05, (t - gdLast) / 1000) : 0;
@@ -15760,8 +15725,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     gdGround.textContent = "";
     gdWalkers = [];
 
-    /* 학습 공간에서 다 키운 포켓몬 + 아빠·엄마가 모은 친구·지금 키우는 친구가 같은 동산에 산다.
-       같은 친구를 여럿이 키웠으면 '은호 · 아빠'처럼 누가 키웠는지 함께 적는다 (2026-11-23) */
     var list = [], seenMon = {};
     function addMon(id, name, who, tip) {
       var n = Math.round(Number(id) || 0);
@@ -15778,6 +15741,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     }
     (studyState.ranch || []).forEach(function (r) {
       if (!r || !findPartner(r.key)) return;
+      if (r.at === "2026-11-10") return;   /* 2026-11-10 초기 테스트 더미 포켓몬 필터링 */
       var p = findPartner(r.key), last = p.ids.length - 1;
       addMon(p.ids[last], p.names[last], "은호", r.at ? (koDate(r.at) + (p.ids.length === 1 ? " 성장 완료" : " 진화 완료")) : (p.ids.length === 1 ? "성장 완료" : "진화 완료"));
     });
@@ -15795,25 +15759,13 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     });
 
     var sz = gdSceneSize();
-    /* 좁은 화면(폰)에서는 동산이 좁으니 그만큼 적게 — 넓은 태블릿은 GD_MAX 마리까지 */
-    var cap = Math.max(6, Math.min(GD_MAX, Math.round(sz.w / 105) * 2));
+    var cap = Math.min(GD_MAX, list.length);
     if (gdEmpty) gdEmpty.hidden = list.length > 0;
     if (gdSub) {
-      var subTxt = list.length ? ("함께 사는 친구 " + list.length + "마리") : "아직 비어 있어요";
-      /* 좁은 화면에서는 제목이 잘리지 않게 숫자만 (2026-12-02) */
-      if (list.length > cap && sz.w >= 520) subTxt += " · 한 번에 " + cap + "마리";
-      gdSub.textContent = subTxt;
+      gdSub.textContent = list.length ? ("함께 사는 친구 " + list.length + "마리") : "아직 비어 있어요";
     }
-    /* 한 번에 cap 마리만 나온다 — 넘는 친구는 화면 밖에서 기다렸다가 교대한다.
-       열 때마다 순서를 섞어 같은 친구들만 나오지 않게 한다 */
-    var order = list.slice(), si, sj, tmp;
-    for (si = order.length - 1; si > 0; si--) {
-      sj = Math.floor(Math.random() * (si + 1));
-      tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
-    }
-    var showList = order.slice(0, cap);
-    gdReserve = order.slice(cap);
-    gdSwapIn = 7;
+
+    var showList = list.slice(0, cap);
     showList.forEach(function (r, i) {
       var b = el("button", "gd-mon");
       b.type = "button";
@@ -15835,36 +15787,25 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       });
       gdGround.appendChild(b);
 
-      /* 잔디밭 세 줄에 칸을 나눠 서고, 제 칸 근처에서만 걷는다 */
-      var cols = Math.max(2, Math.ceil(showList.length / GD_ROWS.length));
-      var slotW = sz.w / cols;
-      var rowIdx = Math.floor(i / cols) % GD_ROWS.length;
-      var hx = (i % cols + 0.5) * slotW + (Math.random() - 0.5) * slotW * 0.18;
-      hx = Math.max(sz.w * 0.13, Math.min(sz.w * 0.87, hx));   /* 가장자리에 반쯤 걸쳐 서지 않게 */
-      var hy = sz.h * (GD_ROWS[rowIdx] + (Math.random() - 0.5) * 0.03);
-      var fx = hx / sz.w, fy = hy / sz.h;
-      fx = Math.max(0.06, Math.min(0.94, fx));
-      fy = Math.max(0.60, Math.min(0.93, fy));
-      var sp = 15 + Math.random() * 15;
+      /* 전체 잔디밭에 골고루 황금비 분산 배치 */
+      var fx = 0.08 + 0.84 * ((i * 0.382 + 0.12) % 1);
+      var fy = 0.20 + 0.70 * ((i * 0.618 + 0.23) % 1);
+      var sp = 13 + Math.random() * 9;
       var w = {
         el: b, flip: flip, mon: r,
         x: fx * sz.w, y: fy * sz.h,
         tx: fx * sz.w, ty: fy * sz.h,
-        hx: fx * sz.w, hy: fy * sz.h,
-        radX: Math.max(28, Math.min(slotW * 0.34, Math.min(hx, sz.w - hx) * 0.6)), radY: sz.h * 0.028,
-        speed: sp, baseSpeed: sp,
-        wait: Math.random() * 1.6,
-        dir: 1,
-        out: false, exitSide: 1,
-        nextHop: 1.6 + Math.random() * 4,
-        w: 64
+        speed: sp,
+        wait: 0.8 + Math.random() * 1.8,
+        dir: Math.random() < 0.5 ? 1 : -1,
+        nextHop: 1.8 + Math.random() * 4.0,
+        w: 48, h: 48
       };
-      b.style.left = (fx * 100).toFixed(2) + "%";
-      b.style.top = (fy * 100).toFixed(2) + "%";
+      gdPlace(w, sz);
       gdWalkers.push(w);
       setTimeout(function () {
-        w.w = Math.max(36, b.offsetWidth || 64);
-        w.h = Math.max(36, b.offsetHeight || 64);
+        w.w = Math.max(30, b.offsetWidth || 48);
+        w.h = Math.max(30, b.offsetHeight || 48);
         gdPickTarget(w, gdSceneSize());
         gdFace(w, w.tx >= w.x ? 1 : -1);
       }, 60);
@@ -19072,7 +19013,15 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (dexSeen && typeof dexSeen === "object") return dexSeen;
     try {
       var o = JSON.parse(load("familyBoard.dexSeen.v1") || "{}");
-      dexSeen = (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+      if (o && typeof o === "object" && !Array.isArray(o)) {
+        /* 2026-11-10 초기 테스트 더미 타임스탬프(1794236400000)는 복구되지 않게 지운다 */
+        Object.keys(o).forEach(function (k) {
+          if (o[k] === 1794236400000) delete o[k];
+        });
+        dexSeen = o;
+      } else {
+        dexSeen = {};
+      }
     } catch (err) { dexSeen = {}; }
     return dexSeen;
   }
