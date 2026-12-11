@@ -18,7 +18,7 @@
     "grade": "ok"
    }
   ],
-  "alert": "구름 조금 -2~5° — 아침엔 영하로 빙판길 조심, 내일 오후부터 이슬비, 겉옷 챙겨요.",
+  "alert": "구름 조금 -2~5° — 아침엔 영하로 빙판길 조심, 내일 밤부터 이슬비, 겉옷 챙겨요.",
   "attribution": "[&#xF8FF; Weather](https://developer.apple.com/weatherkit/data-source-attribution/)",
   "weekly": [
    {
