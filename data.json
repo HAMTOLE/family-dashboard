@@ -1,72 +1,72 @@
 {
- "updatedAt": "2026-12-13T01:35:50+09:00",
+ "updatedAt": "2026-12-13T06:05:00+09:00",
  "weather": {
   "place": "용인 · 수지구",
   "tempC": 2,
   "feelsC": 2,
-  "condition": "cloudy",
-  "highC": 8,
+  "condition": "mostly cloudy",
+  "highC": 7,
   "lowC": 2,
-  "wind": "북동풍 5km/h",
+  "wind": "북동풍 6km/h",
   "air": [
    {
-    "label": "미세먼지 보통",
-    "grade": "ok"
+    "label": "미세먼지 좋음",
+    "grade": "good"
    },
    {
     "label": "초미세먼지 보통",
     "grade": "ok"
    }
   ],
-  "alert": "흐림 2~8° — 오늘은 비 소식 없이 흐려요. 수(16)~목(17) 이슬비·비 내려요, 우산 챙겨요.",
+  "alert": "흐림 2~7° — 낮 비 없고 밤 이슬비 44%. 수·목 비, 우산 챙겨요.",
   "attribution": "[&#xF8FF; Weather](https://developer.apple.com/weatherkit/data-source-attribution/)",
   "weekly": [
    {
     "date": "2026-12-13",
-    "condition": "cloudy",
+    "condition": "drizzle",
     "lowC": 2,
-    "highC": 8,
-    "precip": 0
+    "highC": 7,
+    "precip": 60
    },
    {
     "date": "2026-12-14",
-    "condition": "cloudy",
-    "lowC": 4,
+    "condition": "drizzle",
+    "lowC": 3,
     "highC": 8,
-    "precip": 0
+    "precip": 46
    },
    {
     "date": "2026-12-15",
     "condition": "cloudy",
-    "lowC": 3,
-    "highC": 7,
-    "precip": 29
+    "lowC": 2,
+    "highC": 6,
+    "precip": 30
    },
    {
     "date": "2026-12-16",
-    "condition": "drizzle",
+    "condition": "rain",
     "lowC": 3,
     "highC": 6,
-    "precip": 81
+    "precip": 88
    },
    {
     "date": "2026-12-17",
     "condition": "rain",
     "lowC": 2,
     "highC": 7,
-    "precip": 85
+    "precip": 83
    },
    {
     "date": "2026-12-18",
     "condition": "partly cloudy",
-    "lowC": -3,
+    "lowC": -1,
     "highC": 4,
     "precip": 0
    },
    {
     "date": "2026-12-19",
     "condition": "cloudy",
-    "lowC": -5,
+    "lowC": -2,
     "highC": 3,
     "precip": 0
    }
