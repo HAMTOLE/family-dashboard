@@ -13581,11 +13581,15 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (book && book.who === "mom") return "엄마 책이라 은호 경험치는 없어요";
     var got = bookXpAwardedOf(book && book.id);
     var target = bookXpTarget(bkRating, String(revInput.value || "").replace(/\s+$/, ""));
+    if (got >= BOOK_XP) return "✓ 이 책은 +" + BOOK_XP + " XP 다 받았어요";
     if (target > got) {
+      if (got === 0 && target === BOOK_XP) return "⭐ 저장하면 +" + BOOK_XP + " XP (별점 " + BOOK_XP_STAR + " + 한 줄평 " + BOOK_XP_REVIEW + ")";
       if (got === 0) return "⭐ 별점만 남기면 +" + BOOK_XP_STAR + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP";
       return "⭐ 한 줄평까지 쓰면 +" + (target - got) + " XP 더 (이 책 " + target + " XP)";
     }
-    if (got > 0) return "✓ 이 책은 +" + got + " XP 받았어요" + (got < BOOK_XP ? " · 한 줄평까지 쓰면 +" + BOOK_XP + " XP" : "");
+    if (got > 0) {
+      return "✓ 이 책은 +" + got + " XP 받았어요 · 별점·한 줄평을 다 채우면 +" + BOOK_XP + " XP";
+    }
     return "⭐ 별점만 남기면 +" + BOOK_XP_STAR + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP";
   }
   function paintBookXpHint() {
