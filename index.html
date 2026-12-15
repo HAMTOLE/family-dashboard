@@ -1196,7 +1196,7 @@
     white-space: nowrap;
   }
   .rev-label[hidden] { display: none; }
-  /* ⭐ 완독·평점을 남기면 은호 +10 XP (2026-11-19 은비 님 요청) */
+  /* ⭐ 완독에 별점만 주면 은호 +5 XP · 한 줄평까지 쓰면 +10 XP (2026-12-15 은비 님 요청) */
   .bk-xp {
     margin: 0;
     font-size: .8rem;
@@ -9964,7 +9964,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     </div>
     <label class="rev-label" id="revLabel" for="revInput">한 줄평 <b>(안 써도 돼요)</b></label>
     <input id="revInput" type="text" maxlength="80" placeholder="한 줄평을 남겨 보세요" aria-label="한 줄평 (안 써도 돼요)">
-    <p class="bk-xp" id="bkXpHint">⭐ 별점이나 한 줄평을 남기면 은호 +10 XP</p>
+    <p class="bk-xp" id="bkXpHint">⭐ 별점만 남기면 +5 XP · 한 줄평까지 쓰면 +10 XP</p>
 
     <div class="sheet-foot">
       <span class="cnt" id="revCnt">0 / 80</span>
@@ -10041,7 +10041,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   </div>
 </div>
 
-<!-- 🎁 경험치 적립 알림 (책 평점 +10 XP 등) -->
+<!-- 🎁 경험치 적립 알림 (책 별점 +5 XP · 한 줄평까지 +10 XP 등) -->
 <div class="xp-toast" id="xpToast" role="status" aria-live="polite"></div>
 <!-- 📚 노션 기록 상태 알림 (2026-11-20 Worker 연결) -->
 <div class="sync-toast" id="syncToast" role="status" aria-live="polite"></div>
@@ -13541,9 +13541,11 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     save(REV_KEY, JSON.stringify(reviews));
   }
 
-  /* ⭐ 다 읽은 책에 별점·한 줄평을 남기면 은호 +10 XP — 책마다 처음 한 번만 (2026-11-19 은비 님 요청) */
-  var BOOK_XP = 10;
-  var BOOK_XP_KEY = "familyBoard.bookReviewXp.v1";   /* 어떤 책에 이미 보상을 줬는지 책 ID로 기억 */
+  /* ⭐ 다 읽은 책에 별점만 주면 +5 XP, 한 줄평까지 쓰면 +10 XP — 책마다 합쳐 10 XP까지 (2026-12-15 은비 님 요청) */
+  var BOOK_XP_STAR = 5;        /* 별점만 남겼을 때 */
+  var BOOK_XP_REVIEW = 5;      /* 한 줄평까지 남겼을 때 더 받는 몫 */
+  var BOOK_XP = BOOK_XP_STAR + BOOK_XP_REVIEW;   /* 한 책에서 받을 수 있는 최대 */
+  var BOOK_XP_KEY = "familyBoard.bookReviewXp.v1";   /* 어떤 책에 몇 XP를 줬는지 책 ID로 기억 */
   var bookXpAwarded = (function () {
     var raw = load(BOOK_XP_KEY), out = {};
     if (!raw) return out;
@@ -13558,17 +13560,40 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     } catch (err) { /* 무시 */ }
     return out;
   })();
-  function bookXpGot(id) { return !!bookXpAwarded[String(id || "").slice(0, 60)]; }
-  function markBookXp(id) {
+  /* 예전 기록은 '받았다'만 남긴 Date.now() 값이었다 — 그 책은 10 XP를 다 받은 것으로 읽는다 */
+  function bookXpAwardedOf(id) {
+    var v = Number(bookXpAwarded[String(id || "").slice(0, 60)]);
+    if (!isFinite(v) || v <= 0) return 0;
+    return Math.min(BOOK_XP, Math.round(v));
+  }
+  function bookXpGot(id) { return bookXpAwardedOf(id) >= BOOK_XP; }
+  function markBookXp(id, total) {
     var key = String(id || "").slice(0, 60);
     if (!key) return;
-    bookXpAwarded[key] = Date.now();
+    bookXpAwarded[key] = Math.min(BOOK_XP, Math.max(0, Math.round(Number(total) || 0)));
     save(BOOK_XP_KEY, JSON.stringify(bookXpAwarded));
+  }
+  /* 지금 적힌 별점·한 줄평으로 이 책이 받을 수 있는 XP (별점 5 + 한 줄평 5) */
+  function bookXpTarget(rating, oneLine) {
+    return (Number(rating) > 0 ? BOOK_XP_STAR : 0) + (oneLine ? BOOK_XP_REVIEW : 0);
   }
   function bookXpHintText(book) {
     if (book && book.who === "mom") return "엄마 책이라 은호 경험치는 없어요";
-    if (bookXpGot(book && book.id)) return "✓ 이 책은 이미 +" + BOOK_XP + " XP 받았어요";
-    return "⭐ 별점이나 한 줄평을 남기면 은호 +" + BOOK_XP + " XP";
+    var got = bookXpAwardedOf(book && book.id);
+    var target = bookXpTarget(bkRating, String(revInput.value || "").replace(/\s+$/, ""));
+    if (target > got) {
+      if (got === 0) return "⭐ 별점만 남기면 +" + BOOK_XP_STAR + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP";
+      return "⭐ 한 줄평까지 쓰면 +" + (target - got) + " XP 더 (이 책 " + target + " XP)";
+    }
+    if (got > 0) return "✓ 이 책은 +" + got + " XP 받았어요" + (got < BOOK_XP ? " · 한 줄평까지 쓰면 +" + BOOK_XP + " XP" : "");
+    return "⭐ 별점만 남기면 +" + BOOK_XP_STAR + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP";
+  }
+  function paintBookXpHint() {
+    if (!bkXpHint) return;
+    bkXpHint.hidden = bkAnswer !== "done";
+    if (bkAnswer !== "done") return;
+    bkXpHint.textContent = bookXpHintText(currentBook);
+    bkXpHint.classList.toggle("done", !!(currentBook && bookXpGot(currentBook.id)));
   }
   function hashStr(s) {
     var h = 0, i;
@@ -13591,6 +13616,16 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     var due = b.due ? parseDate(b.due) : null;
 
     bookCountEl.textContent = items.length + "권";
+
+    if (!items.length) {
+      /* 다 반납한 날 — 지난 반납예정일로 D+ 연체가 뜨지 않도록 대출 칸을 비운다 */
+      dayEl.textContent = "없음";
+      dayEl.className = "dday-num";
+      bookDue.textContent = "지금은 대출 중인 책이 없어요";
+      bookList.innerHTML = "";
+      bookList.appendChild(el("li", "empty", "대출 중인 책이 없어요."));
+      return;
+    }
 
     if (!due || isNaN(due.getTime())) {
       dayEl.textContent = "D-?";
@@ -13662,6 +13697,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         b.addEventListener("click", function () {
           bkRating = (bkRating === score) ? 0 : score;
           paintStars();
+          paintBookXpHint();
         });
         bkStars.appendChild(b);
       })(n);
@@ -13690,8 +13726,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     revCnt.hidden = !done;
     if (bkXpHint) {
       bkXpHint.hidden = !done;
-      bkXpHint.textContent = bookXpHintText(currentBook);
-      bkXpHint.classList.toggle("done", !!(currentBook && bookXpGot(currentBook.id)));
+      paintBookXpHint();
     }
   }
 
@@ -13763,7 +13798,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (!currentBook) return;
     var book = currentBook;
     var prev = revOf(book.id);
-    var firstXp = false;
+    var xpAdd = 0, xpTotal = 0;
     if (bkAnswer === "done") {
       /* 이미 완독한 해가 있으면 별점·한 줄평만 고치고 그 해에 그대로 둔다(지난 책장이 올해로 옮겨가지 않도록) */
       var doneAt = (prev && prev.status === "done" && reviewYear(prev)) ? prev.at : Date.now();
@@ -13779,20 +13814,35 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         cover: book.cover || "",
         who: book.who || "kid"
       });
-      firstXp = book.who !== "mom" && !bookXpGot(book.id) && (bkRating > 0 || !!oneLine);
-      if (firstXp) markBookXp(book.id);
+      /* 별점 5 XP + 한 줄평 5 XP — 책마다 합쳐 10 XP까지만, 나중에 한 줄평을 더해도 남은 만큼만 준다 */
+      if (book.who !== "mom") {
+        var gotXp = bookXpAwardedOf(book.id);
+        var targetXp = bookXpTarget(bkRating, !!oneLine);
+        if (targetXp > gotXp) {
+          xpAdd = targetXp - gotXp;
+          xpTotal = targetXp;
+          markBookXp(book.id, targetXp);
+        }
+      }
     } else {
       setReview(book.id, { status: "reading", rating: 0, review: "", at: Date.now(), title: book.title || "", author: book.author || "", cover: book.cover || "", who: book.who || "kid" });
     }
     closeBook();
     renderBooks();
     renderShelfView();
-    if (firstXp) {
-      if (typeof grantStudyXp === "function") grantStudyXp(BOOK_XP);
+    if (xpAdd > 0) {
+      if (typeof grantStudyXp === "function") grantStudyXp(xpAdd);
       if (typeof renderChars === "function") renderChars();
-      showXpToast("📖 " + (book.title ? String(book.title).slice(0, 30) + " 완독! " : "") + "은호 경험치 +" + BOOK_XP + " XP 🎉");
+      var nm = book.title ? String(book.title).slice(0, 30) + " " : "";
+      if (xpTotal >= BOOK_XP && xpAdd < BOOK_XP) {
+        showXpToast("📖 " + nm + "한 줄평까지 남겼어요! 은호 경험치 +" + xpAdd + " XP 더 · 이 책 +" + BOOK_XP + " XP 🎉");
+      } else if (xpTotal >= BOOK_XP) {
+        showXpToast("📖 " + nm + "완독! 은호 경험치 +" + xpAdd + " XP 🎉");
+      } else {
+        showXpToast("📖 " + nm + "별점 저장! 은호 경험치 +" + xpAdd + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP 💛");
+      }
     } else if (bkAnswer === "done" && book.who !== "mom" && !bookXpGot(book.id)) {
-      showXpToast("📖 완독으로 저장했어요! 별점이나 한 줄평을 남기면 +" + BOOK_XP + " XP");
+      showXpToast("📖 완독으로 저장했어요! 별점만 남기면 +" + BOOK_XP_STAR + " XP · 한 줄평까지 쓰면 +" + BOOK_XP + " XP");
     }
     /* 완독·별점·한 줄평은 노션 독서 감상 DB에도 남긴다(실패해도 위 저장·XP는 그대로) */
     if (bkAnswer === "done") {
@@ -13817,6 +13867,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   });
   revInput.addEventListener("input", function () {
     revCnt.textContent = revInput.value.length + " / 80";
+    paintBookXpHint();
   });
   document.getElementById("bkOk").addEventListener("click", confirmBook);
   document.getElementById("bkCancel").addEventListener("click", closeBook);
@@ -14047,12 +14098,14 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     shelfDoneK.textContent = isThisYear ? "🏅 올해 완독" : "🏅 " + year + "년 완독";
 
     var dueIso = (DATA.books && DATA.books.due) || (loans[0] && loans[0].due) || "";
-    shelfDdayEl.textContent = ddayText(dueIso);
-    shelfDdayEl.className = "dday " + ddayCls(dueIso);
+    shelfDdayEl.textContent = loans.length ? ddayText(dueIso) : "";
+    shelfDdayEl.className = loans.length ? ("dday " + ddayCls(dueIso)) : "dday";
     var due = dueIso ? parseDate(dueIso) : null;
-    shelfLoanNote.textContent = (due && !isNaN(due.getTime()))
-      ? (due.getMonth() + 1) + "월 " + due.getDate() + "일 반납 예정"
-      : "반납 예정일을 확인하지 못했어요";
+    shelfLoanNote.textContent = !loans.length
+      ? "지금은 대출 중인 책이 없어요"
+      : ((due && !isNaN(due.getTime()))
+        ? (due.getMonth() + 1) + "월 " + due.getDate() + "일 반납 예정"
+        : "반납 예정일을 확인하지 못했어요");
 
     if (done.length) {
       var last = done[done.length - 1];
@@ -18935,7 +18988,12 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
         DATA = mergeData(DEFAULT_DATA, json);
         if (Array.isArray(json.shelfBooks) && json.shelfBooks.length) {
           var loans = json.shelfBooks.filter(function (x) { return x && x.status === "loan"; });
-          if (loans.length) DATA.loanBooks = loans;
+          /* 2026-12-15 — 대출이 하나도 없을 때도 빈 목록을 그대로 써서 옛 기본값(11월 대출 4권)이 되살아나지 않게 */
+          DATA.loanBooks = loans;
+          DATA.books = {
+            due: loans.length ? (((json.books && json.books.due) || (loans[0] && loans[0].due)) || "") : "",
+            items: []
+          };
         }
         reviews = loadReviews();
         rebuildMailbox();

@@ -280,15 +280,8 @@
   }
  ],
  "books": {
-  "due": "2026-12-13",
-  "items": [
-   "조선소녀탐정록 1",
-   "마이 가디언 4",
-   "시험이 사라진 학교",
-   "건방이의 초강력 수련기 season II 3",
-   "건방이의 초강력 수련기 season II 5",
-   "탐정 칸: 부리부리단의 습격"
-  ]
+  "due": "",
+  "items": []
  },
  "shelfBooks": [
   {
@@ -792,14 +785,14 @@
    "author": "신은경",
    "publisher": "이지북",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/505d379.jpg",
    "desc": "조선 시대 왈가닥 소녀 탐정 홍조이의 탄생과 검은 말 도적단 사건 — 신은경 글·여나라 그림, 이지북 2021, 176쪽(책 읽는 샤미 2권)",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   },
   {
    "id": "bbf6099",
@@ -807,14 +800,14 @@
    "author": "이재문",
    "publisher": "이지북",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/bbf6099.jpg",
    "desc": "가짜 뉴스와 사이버불링으로 흔들리는 교실을 그린 마이 가디언 4권 — 이재문 글·무디 그림, 이지북 2026, 232쪽(책 읽는 샤미 60권)",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   },
   {
    "id": "0033b6a",
@@ -822,14 +815,14 @@
    "author": "소향·김이환·윤자영·정명섭",
    "publisher": "마름모",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/0033b6a.jpg",
    "desc": "시험이 사라진 학교를 그린 4인 앤솔러지 — 소향·김이환·윤자영·정명섭, 마름모 2023, 212쪽",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   },
   {
    "id": "0366e2c",
@@ -837,14 +830,14 @@
    "author": "천효정",
    "publisher": "비룡소",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/0366e2c.jpg",
    "desc": "국내 최초 어린이 무협 동화, 시즌2 3권 '심해의 괴물' — 천효정 글·이정태 그림, 비룡소 2021, 220쪽",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   },
   {
    "id": "1c123f5",
@@ -852,14 +845,14 @@
    "author": "천효정",
    "publisher": "비룡소",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/1c123f5.jpg",
    "desc": "건방이 시즌2 마지막 이야기 '피의 계곡' — 천효정 글·이정태 그림, 비룡소 2023, 320쪽",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   },
   {
    "id": "d047b8c",
@@ -867,14 +860,14 @@
    "author": "하민석",
    "publisher": "창비",
    "who": "kid",
-   "status": "loan",
-   "statusLabel": "대출 중",
-   "statusFull": "대출 중 (은호 대출)",
+   "status": "shelf",
+   "statusLabel": "반납 완료",
+   "statusFull": "2026-12-15 반납 완료 · 성복 비치중",
    "tag": "",
    "cover": "covers/d047b8c.jpg",
    "desc": "어린이 명탐정 칸과 범죄 조직 부리부리단의 대결을 그린 명랑 추리만화 — 하민석 글·그림, 창비 2022, 336쪽",
    "doneYear": "",
-   "due": "2026-12-13"
+   "due": ""
   }
  ],
  "study": {
