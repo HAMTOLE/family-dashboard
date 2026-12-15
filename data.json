@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-16T06:13:46+09:00",
+ "updatedAt": "2026-12-16T06:18:05+09:00",
  "weather": {
   "place": "용인 · 수지구",
   "tempC": 4,
@@ -2467,7 +2467,7 @@
    "source": "notion"
   }
  ],
- "notionSyncedAt": "2026-12-16T06:13:46+09:00",
+ "notionSyncedAt": "2026-12-16T06:18:05+09:00",
  "studyDb": {
   "updatedAt": "2026-12-16",
   "updatedAtMs": 1797369226633,
