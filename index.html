@@ -8901,9 +8901,63 @@ body.view-studydb .dbk-tab { white-space: nowrap; }
 .log-u .nm { flex: 1 1 auto; min-width: 0; word-break: keep-all; }
 .log-u .dt { flex: none; color: var(--g-faint); font-size: .68rem; font-weight: 800; }
 .log-empty { margin: 0; padding: 6px 2px; font-size: .78rem; font-weight: 800; color: var(--g-soft); }
+
+/* ---------- 📐 수학 다중 체크 팝업 (2026-12-17 방안 A · 손가락 터치만) ---------- */
+.mx-sheet { width: min(620px, 96vw); max-height: calc(100vh - 26px); }
+.mx-weeks {
+  display: flex; flex-direction: column; gap: 9px;
+  min-height: 96px; max-height: min(50vh, 380px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 1px 2px 1px 1px; border-radius: 6px;
+}
+.mx-w { display: flex; flex-direction: column; gap: 5px; }
+.mx-wh {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 0 2px; font-size: .7rem; font-weight: 900; color: var(--g-soft); letter-spacing: -.01em;
+}
+.mx-wh b { font-size: .76rem; font-weight: 950; color: var(--g-text); word-break: keep-all; }
+.mx-wh .c { flex: none; font-size: .68rem; font-weight: 850; color: var(--g-faint); }
+.mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 5px; }
+.mx-u {
+  display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+  font-family: inherit; cursor: pointer;
+  border: 1.8px solid rgba(55, 75, 98, .3); border-radius: 10px;
+  background: var(--g-cream); color: var(--g-text);
+  padding: 8px 9px; font-size: .8rem; font-weight: 850; letter-spacing: -.01em;
+}
+.mx-u:hover { border-color: var(--g-acc); background: var(--g-row); }
+.mx-u:focus-visible { outline: 3px solid #FFD76A; outline-offset: 1px; }
+.mx-u .bx {
+  flex: none; width: 1.2em; height: 1.2em; display: grid; place-items: center;
+  border: 2px solid rgba(55, 75, 98, .34); border-radius: 5px; background: #FFFDF4;
+  font-size: .72rem; line-height: 1; font-weight: 950; color: transparent;
+}
+.mx-u .no { flex: none; min-width: 2.7em; color: var(--g-soft); font-size: .69rem; font-weight: 900; }
+.mx-u .nm { flex: 1 1 auto; min-width: 0; word-break: keep-all; }
+.mx-u.on { border-color: #B47C22; background: #FFF1CC; }
+.mx-u.on .bx { border-color: #B47C22; background: #F2B85C; color: #4A2E00; }
+.mx-u.done { opacity: .5; border-style: dashed; cursor: default; }
+.mx-u.done .bx { border-color: #4E8C86; background: #BFE4DF; color: #1F4E4A; }
+.mx-more {
+  flex: none; align-self: center; appearance: none; cursor: pointer; font-family: inherit;
+  border: 1.8px dashed rgba(55, 75, 98, .38); border-radius: 9px; background: transparent;
+  color: var(--g-soft); font-size: .76rem; font-weight: 850; padding: 5px 12px; letter-spacing: -.01em;
+}
+.mx-more:hover { border-color: var(--g-acc); color: var(--g-text); }
+.mx-sheet .sheet-foot .btns { flex-wrap: wrap; }
+.mx-sheet .sheet-foot .cnt { font-size: .72rem; }
 @media (max-width: 760px) {
   .log-list { max-height: min(38vh, 280px); }
   .log-u { font-size: .82rem; }
+  .mx-weeks { max-height: min(44vh, 320px); }
+  .mx-grid { grid-template-columns: 1fr 1fr; }
+  .mx-u { font-size: .76rem; padding: 7px 8px; gap: 5px; }
+  .mx-u .no { min-width: 2.4em; font-size: .66rem; }
+  /* 좁은 화면: 버튼을 한 줄에 나란히, 선택 수는 그 아래 한 줄로 */
+  .mx-sheet .sheet-foot { flex-direction: column; align-items: stretch; gap: 6px; }
+  .mx-sheet .sheet-foot .cnt { order: 2; text-align: center; }
+  .mx-sheet .sheet-foot .btns { order: 1; flex-wrap: nowrap; gap: 6px; }
+  .mx-sheet .sheet-foot .btns .btn { flex: 1 1 0; text-align: center; }
 }
 
 /* ---------- 좁은 화면 ---------- */
@@ -10127,6 +10181,28 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   </div>
 </div>
 
+<!-- 📐 수학 다중 체크 팝업 (2026-12-17 방안 A) — 개념+유형 6-1 미완료 칸을 여러 개 골라 한꺼번에 -->
+<div class="modal" id="mathPickModal" hidden>
+  <div class="sheet lg-sheet log-sheet mx-sheet" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
+    <div class="sheet-head">
+      <span class="sv-em" aria-hidden="true">📐</span>
+      <h3 id="mxTitle">수학 · 오늘 한 만큼 체크</h3>
+      <button class="bk-x" id="mxX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="lg-sub" id="mxSub"></p>
+    <div class="mx-weeks" id="mxWeeks" role="group" aria-label="수학 교재 진도 칸"></div>
+    <button class="mx-more" id="mxMore" type="button">다음 주차 더 보기 ▾</button>
+    <div class="sheet-foot">
+      <span class="cnt" id="mxCnt">완료한 칸을 눌러 고르세요</span>
+      <div class="btns">
+        <button class="btn" id="mxUndo" type="button" hidden>오늘 완료 취소</button>
+        <button class="btn" id="mxCancel" type="button">취소</button>
+        <button class="btn primary" id="mxDone" type="button" disabled>완료하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 📔 세줄일기 팝업 -->
 <div class="modal" id="diaryModal" hidden>
   <div class="sheet lg-sheet" role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
@@ -10467,12 +10543,12 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     { "id": "b716e3d", "title": "숨은 시스템", "author": "댄 놋", "who": "kid", "status": "loan", "statusLabel": "대출 중", "cover": "covers/b716e3d.jpg", "doneYear": "", "due": "2026-12-01" }
   ],
   "study": {
-    "mathNote": "복습책 26~28쪽",
+    "mathNote": "개념+유형 6-1 · 오늘 한 만큼 체크 (3/60)",
     "bonus": 500,
     "quests": [
       { "id": "tt", "group": "study", "name": "튼튼영어", "won": 300, "xp": 30 },
       { "id": "uri", "group": "study", "name": "URI학원숙제", "won": 200, "xp": 20 },
-      { "id": "math", "group": "study", "name": "5-2 수학 1일치", "won": 200, "xp": 30, "math": true, "sub": "개념+유형 5-2 · 복습책 26~28쪽" },
+      { "id": "math", "group": "study", "name": "수학", "won": 200, "xp": 30, "math": true, "sub": "개념+유형 6-1 · 오늘 한 만큼 체크 (3/60)" },
       { "id": "kook", "group": "study", "name": "국어 1일치", "won": 200, "xp": 20 },
       { "id": "diary", "group": "study", "name": "일기쓰기", "won": 300, "xp": 30 },
       { "id": "gram", "group": "study", "name": "영어 영문법 1일", "won": 500, "xp": 40 },
@@ -15100,11 +15176,25 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     if (note) {
       all.forEach(function (q) {
         if (!q.math) return;
-        q.sub = q.sub || "개념+유형 5-2";
+        q.sub = q.sub || "개념+유형 6-1";
         /* 부제에 이미 같은 진도 문구가 있으면 또 붙이지 않는다(중복 방지) */
         if (q.sub.indexOf(note) < 0) q.sub += " · " + note;
       });
     }
+    /* 수학 부제의 (N/M)은 공부 DB 목차(studyDb)에서 실제 완료 수를 세어 맞춘다.
+       → 칸을 여러 개 고르면 부제 숫자가 바로 따라 바뀐다 (2026-12-17 방안 A).
+       목차를 못 읽으면 data.json 의 mathNote 값 그대로 둔다. */
+    try {
+      var mBook = tocBookOf("math");
+      if (mBook) {
+        var mSt = tocStat(mBook);
+        all.forEach(function (q) {
+          if (!q.math) return;
+          if (/\(\s*\d+\s*\/\s*\d+\s*\)/.test(q.sub)) q.sub = q.sub.replace(/\(\s*\d+\s*\/\s*\d+\s*\)/, "(" + mSt.done + "/" + mSt.total + ")");
+          q.sub = q.sub.slice(0, 40);
+        });
+      }
+    } catch (err) { /* 목차가 없으면 그대로 */ }
     return { study: study, life: life, all: all };
   }
   function dayNoOf(iso) {
@@ -20321,6 +20411,9 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   toggleQuest = function (id) {
     var q = questById(id);
     if (!q) { v3ToggleQuest0(id); return; }
+    /* 수학: 1칸 예/아니요 대신 「오늘 한 만큼 여러 칸」 다중 체크 (2026-12-17 은비 님 방안 A).
+       이미 오늘 수학을 완료했어도 다시 눌러 추가한 칸을 더 체크할 수 있다. */
+    if (q.id === "math" && v3OpenMathPick()) return;
     /* 이미 완료한 퀘스트를 다시 누르면 그대로 취소 (팝업 없음) */
     if ((studyDayDone(v3today()) || {})[id]) { v3ToggleQuest0(id); return; }
     /* 공부 퀘스트: studyDb 목차가 있는 교재는 버튼형 단원 팝업에서 골라야 완료
@@ -20737,6 +20830,192 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     var w = document.querySelector(".mv-upop-wrap.toc-wrap");
     if (!w) return;
     tocModalClose();
+  }, true);
+
+  /* =====================================================================
+     📐 수학 자율 다중 체크 팝업 (2026-12-17 은비 님 방안 A)
+     · 개념+유형 6-1 다가오는 주차의 미완료 칸을 여러 개 한꺼번에 터치로 고른다
+     · 키보드 입력 없이 버튼/점 토치만, 고른 칸은 studyDb + 노션 「은호 학습 DB」에 함께 남긴다
+     ===================================================================== */
+  var mxModal = document.getElementById("mathPickModal");
+  var mxWeeksEl = document.getElementById("mxWeeks");
+  var mxMoreBtn = document.getElementById("mxMore");
+  var mxDoneBtn = document.getElementById("mxDone");
+  var mxUndoBtn = document.getElementById("mxUndo");
+  var mxCntEl = document.getElementById("mxCnt");
+  var mxFocus = null;
+  var mxSel = {};              /* key → unit (이번에 고른 칸) */
+  var mxWeekFrom = 0;          /* 첫 주차 index */
+  var mxWeekShown = 3;         /* 한 번에 보여 줄 주차 수 (5칸 × 3주 = 15칸) */
+
+  function v3MathBook() { return tocBookOf("math"); }
+
+  function mxCount() {
+    var n = Object.keys(mxSel).length;
+    if (mxCntEl) mxCntEl.textContent = n
+      ? (n + "칸 선택 · 완료한 만큼만 골라요")
+      : "완료한 칸을 눌러 고르세요";
+    if (mxDoneBtn) {
+      mxDoneBtn.disabled = !n;
+      mxDoneBtn.textContent = n ? ("완료하기 (" + n + "칸)") : "완료하기";
+    }
+  }
+
+  function mxRender() {
+    var b = v3MathBook();
+    if (!b || !mxWeeksEl) return;
+    mxWeeksEl.textContent = "";
+    var weeks = b.groups;
+    var last = Math.min(weeks.length, mxWeekFrom + mxWeekShown);
+    for (var i = mxWeekFrom; i < last; i++) {
+      var g = weeks[i];
+      var gd = 0;
+      g.units.forEach(function (u) { if (u.done) gd++; });
+      var wrap = v3el("div", "mx-w");
+      var wh = v3el("div", "mx-wh");
+      wh.appendChild(v3el("b", null, v3esc(g.label)));
+      wh.appendChild(v3el("span", "c", gd + "/" + g.units.length));
+      wrap.appendChild(wh);
+      var grid = v3el("div", "mx-grid");
+      g.units.forEach(function (u) {
+        var on = !!mxSel[u.key];
+        var chip = v3el("button", "mx-u" + (u.done ? " done" : (on ? " on" : "")));
+        chip.type = "button";
+        chip.setAttribute("aria-pressed", (u.done || on) ? "true" : "false");
+        chip.setAttribute("aria-label", (u.done ? "완료된 칸 " : (on ? "선택한 칸 " : "칸 ")) + u.no + " " + u.name + (u.done ? "" : " · 누르면 골라요"));
+        chip.innerHTML = '<span class="bx" aria-hidden="true">' + (u.done || on ? "✓" : "") + "</span>" +
+          '<span class="no">' + v3esc(u.no) + "</span>" +
+          '<span class="nm">' + v3esc(u.name) + "</span>";
+        if (u.done) { chip.disabled = true; chip.tabIndex = -1; }
+        else chip.addEventListener("click", function () {
+          if (mxSel[u.key]) delete mxSel[u.key]; else mxSel[u.key] = u;
+          mxRender();
+        });
+        grid.appendChild(chip);
+      });
+      wrap.appendChild(grid);
+      mxWeeksEl.appendChild(wrap);
+    }
+    if (mxMoreBtn) mxMoreBtn.hidden = last >= weeks.length;
+    mxCount();
+  }
+
+  function v3OpenMathPick() {
+    if (!mxModal) return false;
+    var b = v3MathBook();
+    if (!b) return false;                     /* 목차가 없으면 예전 팝업으로 넘어간다 */
+    var st = tocStat(b);
+    mxSel = {};
+    mxWeekFrom = 0;
+    for (var i = 0; i < b.groups.length; i++) {
+      var left = b.groups[i].units.some(function (u) { return !u.done; });
+      if (left) { mxWeekFrom = i; break; }
+    }
+    /* 60칸을 다 마쳤으면 마지막 3주를 보여 준다 */
+    if (st.left === 0) mxWeekFrom = Math.max(0, b.groups.length - 3);
+    /* 바로 앞 주차를 오늘 끝냈으면 그 주차부터 보여 준다 — 방금 체크한 ✓가 눈에 보이게 */
+    if (mxWeekFrom > 0) {
+      var prev = b.groups[mxWeekFrom - 1], ov0 = tocOverrides(), t0 = v3today(), touched = false;
+      (prev ? prev.units : []).forEach(function (u) {
+        var o = ov0[b.id + "|" + u.key];
+        if (o && o.d && o.day === t0) touched = true;
+      });
+      if (touched) mxWeekFrom -= 1;
+    }
+    mxWeekShown = 3;
+    mxFocus = document.activeElement;
+    v3txt(document.getElementById("mxSub"),
+      b.title + " · " + st.done + " / " + st.total + tocUnit(b) + " 완료 · " + st.left + "개 남음 — 오늘 한 칸만 골라도 돼요");
+    var doneToday = !!(studyDayDone(v3today()) || {}).math;
+    if (mxUndoBtn) mxUndoBtn.hidden = !doneToday;
+    mxRender();
+    try {
+      var first = mxWeeksEl && mxWeeksEl.querySelector(".mx-u:not(.done)");
+      v3ModalOpen(mxModal, first || document.getElementById("mxCancel"));
+    } catch (err) { v3ModalOpen(mxModal, null); }
+    return true;
+  }
+
+  function mxClose(back) {
+    if (!mxModal || mxModal.hidden) return;
+    var f = (back === false) ? null : mxFocus;
+    mxModal.hidden = true;
+    mxSel = {};
+    if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
+  }
+
+  /* 고른 칸들을 완료로 — 이 기기(studyDb) + 노션 「은호 학습 DB」에 차례로 기록 */
+  function v3MathMarkMany(b, units) {
+    if (!b || !units || !units.length) return 0;
+    var today = todayIso();
+    var marked = [];
+    units.forEach(function (u) {
+      var target = null;
+      b.units.forEach(function (x) { if (!target && x.key === u.key && x.no === u.no) target = x; });
+      if (!target) target = u;
+      if (target.done) return;
+      target.done = true;
+      target.date = today;
+      tocOverridesWith(b.id, target.key, true);
+      marked.push(target);
+    });
+    if (!marked.length) return 0;
+    showXpToast("📚 수학 " + marked.length + "칸 완료!");
+    if (studyDbView && !studyDbView.hidden) renderStudyDB();
+    refreshTocModal(b.id);
+
+    var posts = marked.map(function (target) {
+      var blockId = target.blockId || "", blockChecked = true;
+      if (blockId) {
+        var all = true;
+        b.units.forEach(function (x) { if (x.blockId === blockId && !x.done) all = false; });
+        blockChecked = all;
+      }
+      var payload = {
+        book: b.title, subject: b.subject, unit: target.key, unitNo: target.no,
+        done: true, date: today, pageId: b.pageId, blockId: blockId
+      };
+      if (blockId) payload.blockChecked = blockChecked;
+      return v3Post("/study-unit", payload);
+    });
+    Promise.all(posts).then(function (res) {
+      var okAll = true;
+      res.forEach(function (r) { if (!r) okAll = false; });
+      showSyncToast(okAll
+        ? "📚 노션 「은호 학습 DB」에도 " + marked.length + "칸 남겼어요"
+        : "📝 이 태블릿에 저장했어요 · 노션은 다음에 함께 올라가요");
+    });
+    return marked.length;
+  }
+
+  function mxSubmit() {
+    var b = v3MathBook();
+    var units = Object.keys(mxSel).map(function (k) { return mxSel[k]; });
+    mxSel = {};
+    mxClose(false);
+    if (!b || !units.length) { renderStudy("math"); return; }
+    if (!v3MathMarkMany(b, units)) { renderStudy("math"); return; }
+    /* 오늘 수학 퀘스트가 아직이면 함께 완료 (+XP · 용돈 · 올클리어 계산) */
+    if (!(studyDayDone(v3today()) || {}).math && typeof v3ToggleQuest0 === "function") v3ToggleQuest0("math");
+    else renderStudy("math");
+  }
+
+  if (mxModal) mxModal.addEventListener("click", function (e) { if (e.target === mxModal) mxClose(); });
+  var mxXBtn = document.getElementById("mxX");
+  var mxCancelBtn = document.getElementById("mxCancel");
+  if (mxXBtn) mxXBtn.addEventListener("click", function () { mxClose(); });
+  if (mxCancelBtn) mxCancelBtn.addEventListener("click", function () { mxClose(); });
+  if (mxDoneBtn) mxDoneBtn.addEventListener("click", mxSubmit);
+  if (mxMoreBtn) mxMoreBtn.addEventListener("click", function () { mxWeekShown += 2; mxRender(); });
+  if (mxUndoBtn) mxUndoBtn.addEventListener("click", function () {
+    mxClose(false);
+    /* 예전과 똑같이 한 번 더 눌러 취소 — 오늘 수학 완료를 되돌린다 */
+    if ((studyDayDone(v3today()) || {}).math && typeof v3ToggleQuest0 === "function") v3ToggleQuest0("math");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!mxModal || mxModal.hidden) return;
+    mxClose();
   }, true);
 
   function v3NowCard(p, idx) {
