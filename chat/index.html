@@ -198,6 +198,7 @@
   }
   .pick-card .who .em { font-size: 1.3rem; line-height: 1; }
   .pick-card .who .sub { display: block; font-size: .72rem; font-weight: 750; color: var(--g-soft); }
+  .pick-card .who[data-who="은호"] { border-color: #B98F32; background: #FBF2C6; }
   .pick-card .who[data-who="엄마"] { border-color: #BA7B9C; background: #FFF4F9; }
   .pick-card .who[data-who="아빠"] { border-color: #6B98C0; background: #F3F9FF; }
   .pick-note { margin: 2px 0 0 !important; font-size: .74rem !important; color: var(--g-faint) !important; }
@@ -239,6 +240,7 @@
   <div class="pick-card" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
     <h2 id="pickTitle">누구세요?</h2>
     <p>이 기기에서 쓸 이름을 한 번만 고르면 돼요.<br>나중에 위쪽 이름을 눌러 바꿀 수 있어요.</p>
+    <button class="who" type="button" data-who="은호"><span class="em">🧢</span><span>은호<small class="sub">아들</small></span></button>
     <button class="who" type="button" data-who="엄마"><span class="em">🌷</span><span>엄마<small class="sub">은비</small></span></button>
     <button class="who" type="button" data-who="아빠"><span class="em">🌿</span><span>아빠<small class="sub">호성</small></span></button>
     <p class="pick-note">그림·사진은 보낼 수 없어요 (글과 이모지)</p>
@@ -248,7 +250,7 @@
 
 <script>
 /* =========================================================================
-   가족 대화방 — 은비 님 · 호성 님 폰용 (2026-12-01)
+   가족 대화방 — 은호 · 은비 님 · 호성 님 폰용 (2026-12-01 · 12-17 은호 작성자 선택 추가)
    · 거실 대시보드의 가족 대화방과 같은 노션 「가족 우체통」 DB 를 쓴다
    · Worker: GET /mailbox (목록) · POST /mailbox (한 줄 저장)
      - author 는 은호 · 엄마 · 아빠 셋 중 하나 (Worker 가 이미 받는다)
