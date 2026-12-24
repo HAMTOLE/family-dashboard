@@ -1047,12 +1047,12 @@
    },
    {
     "id": "eng",
-    "name": "튼튼영어 READING MASTER 7",
-    "sub": "Jack Loves Playing in the Attic",
-    "done": 0,
+    "name": "튼튼영어 READING MASTER 8",
+    "sub": "The King's Parrot",
+    "done": 4,
     "max": 6,
     "unit": "Day",
-    "note": "11/25 새 책 · Day 1"
+    "note": "Day 1·2·3·5 완료 · 다음 Day 4"
    }
   ],
   "missions": {
@@ -1136,7 +1136,7 @@
     {
      "id": "tt",
      "name": "튼튼영어",
-     "sub": "READING MASTER 7 완독 · 다음 책 정하기",
+     "sub": "READING MASTER 8 · Day 4",
      "won": 300,
      "xp": 30,
      "days": [
@@ -1282,6 +1282,16 @@
     "year": 2026,
     "subject": "eng",
     "note": "The Six Blind Men and the Elephant · 11/25 새 책 RM7로 넘어감"
+   },
+   {
+    "id": "tt-rm7",
+    "title": "튼튼영어 READING MASTER 7",
+    "author": "",
+    "cover": "",
+    "at": 1797203460000,
+    "year": 2026,
+    "subject": "eng",
+    "note": "Jack Loves Playing in the Attic · Day 1~6 완료 (2026-12-14) · RM8로 넘어감"
    }
   ],
   "school": {
@@ -2826,8 +2836,8 @@
  "notionSyncedAt": "2026-12-24T06:11:56+09:00",
  "studyDb": {
   "updatedAt": "2026-12-24",
-  "updatedAtMs": 1798060316383,
-  "syncedAt": "2026-12-24T06:11:56+09:00",
+  "updatedAtMs": 1798114501938,
+  "syncedAt": "2026-12-24T21:15:01+09:00",
   "source": "notion:은호 문제집 DB + 은호 학습 DB",
   "books": [
    {
@@ -3829,69 +3839,69 @@
    },
    {
     "id": "eng",
-    "title": "튼튼영어 READING MASTER 7",
+    "title": "튼튼영어 READING MASTER 8",
     "subject": "eng",
     "icon": "🔤",
     "unit": "Day",
-    "pageId": "4238d929-53b6-81bd-8012-c10062cae030",
-    "note": "Day 1~6 완료",
+    "pageId": "4408d929-53b6-81d1-84a4-e295dbd3d9fd",
+    "note": "Day 1·2·3·5 완료 · 다음 Day 4",
     "groups": [
      {
-      "label": "READING MASTER 7 · 6 Days",
+      "label": "READING MASTER 8 · 6 Days",
       "units": [
        {
         "no": "Day 1",
         "name": "Day 1 · 본문 해석 · Song · 연상력 Buddy",
         "key": "Day 1",
         "done": true,
-        "date": "2026-11-25",
+        "date": "2026-12-16",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-8128-9eb4-fd4ce3739d04"
        },
        {
         "no": "Day 2",
         "name": "Day 2 · 따라 하기 · Song · 연상력 Buddy",
         "key": "Day 2",
         "done": true,
-        "date": "2026-11-26",
+        "date": "",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-81d2-b593-dd2f6e7efc44"
        },
        {
         "no": "Day 3",
         "name": "Day 3 · 따라 하기 · Sing Together · 연상력 Buddy",
         "key": "Day 3",
         "done": true,
-        "date": "2026-11-27",
+        "date": "2026-12-20",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-8152-ab3f-efb386090a50"
        },
        {
         "no": "Day 4",
         "name": "Day 4 · Talk Master · Sing Together · 연상력 Buddy",
         "key": "Day 4",
-        "done": true,
-        "date": "2026-12-02",
+        "done": false,
+        "date": "",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-814c-9406-db4a22a8c256"
        },
        {
         "no": "Day 5",
         "name": "Day 5 · 따라 하기 · 연상력 Buddy",
         "key": "Day 5",
         "done": true,
-        "date": "2026-12-03",
+        "date": "2026-12-24",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-8112-ba4b-caebb902dcde"
        },
        {
         "no": "Day 6",
         "name": "Day 6 · Talk Master · Book Report",
         "key": "Day 6",
-        "done": true,
-        "date": "2026-12-14",
+        "done": false,
+        "date": "",
         "plan": "",
-        "blockId": ""
+        "blockId": "4408d929-53b6-815d-87df-ebdfd38bc266"
        }
       ]
      }
