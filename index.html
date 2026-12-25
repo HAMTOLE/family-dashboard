@@ -5235,6 +5235,28 @@
   .board-main { gap: clamp(7px, .85vw, 11px); }
   .board .grid { gap: clamp(10px, 1.25vw, 16px); }
 
+  /* 2026-12-25 어린이 뉴스 카드 제거 → 5카드 보드: 위 3장(2열씩), 아래 2장(3열씩) */
+  .board .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .board .grid > .sched-card { grid-column: 1 / span 2; grid-row: 1; }
+  .board .grid > .notice-card { grid-column: 3 / span 2; grid-row: 1; }
+  .board .grid > .book-card { grid-column: 5 / span 2; grid-row: 1; }
+  .board .grid > .quiz-card { grid-column: 1 / span 3; grid-row: 2; }
+  .board .grid > .family-card { grid-column: 4 / span 3; grid-row: 2; }
+  @media (max-width: 900px) {
+    .board .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board .grid > .sched-card,
+    .board .grid > .notice-card,
+    .board .grid > .book-card,
+    .board .grid > .quiz-card,
+    .board .grid > .family-card { grid-column: auto; grid-row: auto; }
+  }
+  @media (max-width: 620px) {
+    .board .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 900px) and (min-width: 621px) {
+    .board .grid > .family-card { grid-column: 1 / span 2; }
+  }
+
   /* ---------- 상단 HUD ---------- */
   .board header { gap: clamp(8px, 1vw, 13px); }
   .hdp-left {
@@ -9117,15 +9139,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       <div class="m-rd" id="bookReading"></div>
     </section>
 
-    <!-- 4. 어린이 뉴스 -->
-    <section class="card news-card" data-mark="📰" aria-labelledby="newsTitle">
-      <div class="card-head">
-        <h2 id="newsTitle"><span class="emoji" data-px="news" aria-hidden="true"></span> 어린이 뉴스</h2>
-        <span class="hint">누르면 기사 읽기</span>
-      </div>
-      <div class="news-list scroll" id="newsList"></div>
-    </section>
-
     <!-- 5. 오늘의 문제 -->
     <section class="card quiz-card" data-mark="✏️" aria-labelledby="quizTitle">
       <div class="card-head">
@@ -9913,31 +9926,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   </div>
 </div>
 
-<div class="modal" id="newsModal" hidden>
-  <div class="sheet news-sheet" id="newsSheet" role="dialog" aria-modal="true" aria-labelledby="newsTitleM">
-    <div class="ns-head">
-      <span class="tag" id="newsTag"></span>
-      <h3 id="newsTitleM"></h3>
-      <button class="ns-x" id="newsX" type="button" aria-label="닫기">✕</button>
-    </div>
-    <img id="newsImg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
-    <p id="newsBody"></p>
-    <p class="q" id="newsQ"></p>
-    <p class="src" id="newsSrc"></p>
-    <div class="ns-opinion" id="newsOpinionBox">
-      <label class="ns-op-label" for="newsOpinion">✍️ 내 생각 한 줄 <span class="ns-op-xp" id="newsOpXp">저장하면 +10 XP</span></label>
-      <textarea id="newsOpinion" maxlength="200" rows="3" placeholder="이 기사를 읽고 든 생각을 적어 보세요"></textarea>
-      <div class="ns-op-foot">
-        <span class="ns-op-msg" id="newsOpMsg" role="status" aria-live="polite"></span>
-        <button class="btn primary" id="newsOpSave" type="button">의견 저장</button>
-      </div>
-    </div>
-    <div class="ns-foot">
-      <button class="btn primary" id="newsClose" type="button">확인</button>
-    </div>
-  </div>
-</div>
-
 <!-- 💬 가족 대화방 (2026-12-01 — 예전 은호 우체통 자리를 말풍선 대화방으로) -->
 <div class="modal" id="mailModal" hidden>
   <div class="sheet mail-sheet chat-sheet" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
@@ -10358,32 +10346,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       "text": "대출 책 4권 반납 D-8 (12/01)"
     }
   ],
-  "news": [
-    {
-      "tag": "사회",
-      "title": "내일 수능인데…'AI 안경' 커닝 걱정에 경찰까지 나섰어요",
-      "body": "내일(11/19)은 대학수학능력시험을 보는 날이에요. 그런데 요즘은 인공지능(AI)이 들어간 스마트 안경이나 아주 작은 카메라로 시험 중에 몰래 답을 찾는 일이 생기고 있어요. 그래서 경찰은 시험장을 지키고 부정행위를 잡는 팀을 따로 만들었고, 시험 당일 아침 6시부터 전국에 비상 근무를 걸기로 했어요.",
-      "question": "시험은 왜 꼭 '혼자 힘으로' 풀어야 할까요?",
-      "image": "https://img4.yna.co.kr/photo/yna/YH/2026/11/17/PYH2026111709580005200_P4.jpg",
-      "source": "연합뉴스 (11/18)"
-    },
-    {
-      "tag": "우주",
-      "title": "지구에 새 '미니문'이 생겼대요",
-      "body": "지난 4월, 지름 1~2m짜리 작은 소행성 '2026 QQ8'이 지구 중력에 붙잡혔어요. 이렇게 잠깐 동안 달처럼 지구 둘레를 도는 천체를 '미니문'이라고 불러요. 자전거만 한 크기라 망원경으로도 찾기 어렵고, 내년 1월쯤 다시 우주로 돌아간대요.",
-      "question": "지구에 잠깐 붙잡힌 돌덩이는 어디서 왔을까요?",
-      "image": "https://ichef.bbci.co.uk/news/1200/branded_korean/6058/live/b11dbc70-ddd3-11f1-9053-236ccb99630c.jpg",
-      "source": "BBC 코리아 (11/14)"
-    },
-    {
-      "tag": "우주",
-      "title": "보이저 1호, 인류 최초로 '1광일' 거리 도착",
-      "body": "1977년 발사된 미국 NASA의 우주탐사선 '보이저 1호'가 오늘(11/18) 저녁 7시 16분, 지구에서 '1광일' 떨어진 곳에 도착해요. 1광일은 빛이 하루 동안 가는 거리로 약 259억 km예요. 인류가 만든 물체가 이만큼 멀리 간 것은 처음이에요. 보이저 1호는 목성과 토성을 지나 2012년 태양계를 벗어났고, 지금도 시속 6만 1천 km로 성간우주를 날고 있어요. 전지가 다 닳는 2029년쯤에는 지구와의 연락이 끊길 예정이에요.",
-      "question": "빛의 속도로 하루 동안 가면 얼마나 멀어질까요? 우주에서는 왜 '빛이 가는 시간'으로 거리를 잴까요?",
-      "image": "https://biz.chosun.com/resizer/v2/2CSH5ZIDPFG2NADMVXZHMPHKZA.jpg?auth=e2255bb7bdce467cbb7b65daabeafb8cafaac9bce07ee942a7c6f21daefb3c29&width=1200&height=630&smart=true",
-      "source": "조선비즈 (11/18)"
-    }
-  ],
+  "news": [],
   "kidsVideos": [
     {
       "name": "지식채널e",
@@ -10391,82 +10354,82 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
       "icon": "🧠",
       "videos": [
         {
-          "id": "CrfYmx25Q9s",
-          "title": "러닝의 과학 · 달리면 머리가 좋아진다고?",
-          "desc": "달리기가 몸과 머리에 어떤 도움을 주는지 다뤄요."
+          "id": "TY8B88Y4VWk",
+          "title": "반려동물이 ‘가족’처럼 느껴지는 과학적인 이유",
+          "desc": "반려동물과 사람이 특별한 유대를 맺는 까닭을 과학으로 살펴봐요."
         },
         {
-          "id": "BSApOCxaSyg",
-          "title": "걸으면 집중이 되살아나는 이유",
-          "desc": "걷기가 집중력을 되살리는 까닭을 풀어 줘요."
+          "id": "zrUZb8o8Ik8",
+          "title": "소금이 바꾼 인류의 역사",
+          "desc": "소금이 만리장성과 르네상스, 김치까지 바꾼 이야기를 알아봐요."
         }
       ]
     },
     {
-      "name": "역사채널e",
-      "channel": "EBSCulture (EBS 교양)",
+      "name": "역사가 술술",
+      "channel": "EBS 키즈",
       "icon": "🏯",
       "videos": [
         {
-          "id": "e5c_FAF5MMo",
-          "title": "사도세자 죽음의 진실",
-          "desc": "사도세자의 죽음을 사료로 짚어 봐요."
+          "id": "1LNZvJaOGf0",
+          "title": "역사가 술술 - 세종, 황희를 말하다",
+          "desc": "세종대왕과 황희 정승이 함께 나눈 이야기를 살펴봐요."
         },
         {
-          "id": "LNppFL9v99Q",
-          "title": "판옥선 · 이순신을 이긴 배",
-          "desc": "이순신 장군을 이긴 배는 어떤 배였을까요?"
+          "id": "mLbJJHt1wJU",
+          "title": "역사가 술술 - 대한 독립을 위하여! 김구",
+          "desc": "조국 독립을 위해 힘쓴 김구 선생의 이야기를 알아봐요."
         }
       ]
     },
     {
       "name": "3분 클립 · 과학",
-      "channel": "EBS 다큐 (클립뱅크)",
+      "channel": "EBS 컬렉션 - 사이언스",
       "icon": "🔬",
       "videos": [
         {
-          "id": "rlmIfIoyiSM",
-          "title": "눈은 세상을 어떻게 볼까?",
-          "desc": "눈과 뇌가 세상을 보는 원리를 3분에 정리해요."
+          "id": "f_rY_KlBzJI",
+          "title": "'한 컷의 과학' 마술 비법 공개! 알면 과학, 모르면 마술",
+          "desc": "마술처럼 보이는 착시와 속임수에 숨은 과학 원리를 알아봐요."
         },
         {
-          "id": "DJD81xnJRIY",
-          "title": "원소와 원자 · 물질의 시작",
-          "desc": "원소와 원자가 무엇인지 물질의 시작부터 봐요."
+          "id": "lENMgOWojDg",
+          "title": "'한 컷의 과학' 기생충 어디까지 알고 있니?",
+          "desc": "우리 몸과 자연에 사는 기생충에 대해 알아봐요."
         }
       ]
     },
     {
-      "name": "스쿨랜드 · 철학",
+      "name": "EBS 어린 철학자",
       "channel": "EBS 키즈",
       "icon": "💭",
       "videos": [
         {
-          "id": "HnInw0eGQg8",
-          "title": "경험이 어떻게 지식이 될까?",
-          "desc": "경험이 지식이 되는 과정을 함께 생각해 봐요."
+          "id": "kwb5RxVu-cQ",
+          "title": "[책임 윤리] \"도장을 왜 찍어!\" vs \"시켜서 한 일이잖아\"",
+          "desc": "시키는 대로 한 일에도 책임이 따를까? 아이들이 직접 토론한 책임 윤리 이야기예요."
         },
         {
-          "id": "_4qzhxSM6Us",
-          "title": "눈으로 본 것은 모두 진짜일까?",
-          "desc": "보이는 것이 모두 진짜인지 따져 보는 철학 이야기예요."
+          "id": "DEmsjTGsUg0",
+          "title": "[심리 철학] 꿈에 조상님이 불러준 숫자 \"3, 17, 32…\"",
+          "desc": "프로이트와 융, 뇌과학까지 모여 꿈은 대체 왜 꾸는지 풀어 봐요."
         }
       ]
     },
     {
-      "name": "헌법채널e",
-      "channel": "EBS 중학프리미엄 · 교육부",
-      "icon": "⚖️",
+      "name": "리틀팍스 5~6단계",
+      "channel": "리틀팍스 - 영어동화 세상",
+      "icon": "🦊",
       "videos": [
         {
-          "id": "iHivIZLhD3g",
-          "title": "01 법의 탄생",
-          "desc": "법이 왜, 어떻게 생겼는지 알아봐요."
+          "id": "ozD6RsSP3og",
+          "title": "에버그린 캠프 1-6편 | Camp Evergreen (5단계)",
+          "desc": "아이비의 좌충우돌 여름 캠프 이야기를 쉬운 영어동화로 이어서 봐요."
         },
         {
-          "id": "E4jm9U4x44Y",
-          "title": "02 민주주의 · 오늘도 우리는",
-          "desc": "민주주의가 우리 생활에 어떻게 살아 있는지 봐요."
+          "id": "OUp4CoJgtrA",
+          "title": "크리스마스캐롤 1-3편 | A Christmas Carol (6단계)",
+          "desc": "유령과 함께하는 구두쇠 스크루지의 시간여행을 영어로 만나요."
         }
       ]
     }
@@ -11094,7 +11057,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     });
     if (!changed) return false;
     save(XTRA_KEYS.newsOpinion, JSON.stringify(next));
-    try { newsOps = next; if (newsNow) paintNewsOpinion(); } catch (err) { /* 무시 */ }
     return true;
   }
 
@@ -11911,161 +11873,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     boardTouch();
     renderTodos();
   });
-
-  /* ================= 4. 어린이 뉴스 ================= */
-  var newsList = document.getElementById("newsList");
-  var newsModal = document.getElementById("newsModal");
-  var newsSheet = document.getElementById("newsSheet");
-  var newsTag = document.getElementById("newsTag");
-  var newsTitleM = document.getElementById("newsTitleM");
-  var newsImg = document.getElementById("newsImg");
-  var newsBodyEl = document.getElementById("newsBody");
-  var newsQEl = document.getElementById("newsQ");
-  var newsSrcEl = document.getElementById("newsSrc");
-  var lastNewsFocus = null;
-
-  /* ✍️ 기사 의견 저장 + 기사마다 1회 +10 XP (2026-11-18 은비 님 요청) */
-  var NEWS_OP_KEY = "familyBoard.newsOpinion.v2";
-  var newsOps = (function () {
-    var raw = load(NEWS_OP_KEY), out = {};
-    if (!raw) return out;
-    try {
-      var o = JSON.parse(raw);
-      if (o && typeof o === "object") {
-        Object.keys(o).forEach(function (k) {
-          var v = o[k];
-          if (!v || typeof v !== "object") return;
-          out[String(k).slice(0, 90)] = { text: String(v.text || "").slice(0, 200), at: Number(v.at) || 0, xp: !!v.xp };
-        });
-      }
-    } catch (err) { /* 무시 */ }
-    return out;
-  })();
-  function newsKeyOf(it) { return String((it && (it.id || it.title)) || "").slice(0, 90); }
-  function whenLabel(ts) {
-    var d = new Date(ts);
-    if (!ts || isNaN(d.getTime())) return "";
-    var same = startOfDay(d).getTime() === startOfDay().getTime();
-    if (same) {
-      var mins = Math.round((Date.now() - ts) / 60000);
-      if (mins < 1) return "방금";
-      if (mins < 60) return mins + "분 전";
-      return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-    }
-    return (d.getMonth() + 1) + "/" + d.getDate() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-  }
-  var newsNow = null;
-
-  function paintNewsOpinion() {
-    var key = newsNow ? newsKeyOf(newsNow) : "";
-    var saved = key ? newsOps[key] : null;
-    var opEl = document.getElementById("newsOpinion");
-    var msg = document.getElementById("newsOpMsg");
-    var xp = document.getElementById("newsOpXp");
-    if (opEl) opEl.value = saved ? saved.text : "";
-    if (xp) {
-      xp.classList.toggle("done", !!(saved && saved.xp));
-      xp.textContent = (saved && saved.xp) ? "+10 XP 적립 완료" : "저장하면 +10 XP";
-    }
-    if (msg) {
-      msg.classList.remove("pop");
-      msg.classList.toggle("good", !!(saved && saved.text));
-      msg.textContent = (saved && saved.text)
-        ? ((saved.xp ? "저장했어요 · 은호 알 게이지에 +10 XP!" : "저장했어요") + (saved.at ? " (" + whenLabel(saved.at) + ")" : ""))
-        : "";
-    }
-  }
-
-  function saveNewsOpinion() {
-    if (!newsNow) return;
-    var opEl = document.getElementById("newsOpinion");
-    var msg = document.getElementById("newsOpMsg");
-    var text = opEl ? opEl.value.replace(/^\s+/, "").replace(/\s+$/, "") : "";
-    if (!text) {
-      if (msg) { msg.textContent = "생각을 먼저 적어 주세요"; msg.classList.remove("good"); }
-      if (opEl) { try { opEl.focus(); } catch (err) { /* 무시 */ } }
-      return;
-    }
-    var key = newsKeyOf(newsNow);
-    var prev = newsOps[key];
-    var first = !(prev && prev.xp);
-    newsOps[key] = { text: text.slice(0, 200), at: Date.now(), xp: !!(prev && prev.xp) || first };
-    save(NEWS_OP_KEY, JSON.stringify(newsOps));
-    boardTouch();
-    if (first && typeof grantStudyXp === "function") grantStudyXp(10);
-    paintNewsOpinion();
-    if (msg) {
-      msg.classList.remove("pop");
-      void msg.offsetWidth;
-      msg.classList.add("pop", "good");
-      msg.textContent = first
-        ? "저장했어요! 은호 알 게이지에 +10 XP 💛"
-        : "의견을 고쳐 저장했어요 (경험치는 기사마다 한 번만)";
-    }
-  }
-
-  function openNews(it) {
-    lastNewsFocus = document.activeElement;
-    newsNow = it || null;
-
-    newsTag.textContent = it.tag || "";
-    newsTag.hidden = !it.tag;
-    newsTitleM.textContent = it.title || "";
-
-    if (it.image) {
-      newsImg.style.display = "";
-      newsImg.src = it.image;
-      newsImg.onerror = function () { newsImg.style.display = "none"; };
-      newsImg.alt = (it.title || "기사") + " 사진";
-      newsImg.hidden = false;
-    } else {
-      newsImg.hidden = true;
-      newsImg.removeAttribute("src");
-    }
-
-    newsBodyEl.textContent = it.body || "";
-    newsBodyEl.hidden = !it.body;
-    newsQEl.textContent = it.question ? "생각해 보기 — " + it.question : "";
-    newsQEl.hidden = !it.question;
-    newsSrcEl.textContent = it.source ? "출처 · " + it.source : "";
-    newsSrcEl.hidden = !it.source;
-
-    paintNewsOpinion();
-    newsModal.hidden = false;
-    newsSheet.scrollTop = 0;
-    try { document.getElementById("newsClose").focus({ preventScroll: true }); } catch (err) { /* 무시 */ }
-  }
-
-  function closeNews() {
-    newsModal.hidden = true;
-    if (lastNewsFocus && lastNewsFocus.focus) { try { lastNewsFocus.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
-  }
-
-  document.getElementById("newsClose").addEventListener("click", closeNews);
-  document.getElementById("newsX").addEventListener("click", closeNews);
-  var newsOpSave = document.getElementById("newsOpSave");
-  if (newsOpSave) newsOpSave.addEventListener("click", saveNewsOpinion);
-  newsModal.addEventListener("click", function (e) { if (e.target === newsModal) closeNews(); });
-
-  function renderNews() {
-    var news = (DATA && Array.isArray(DATA.news)) ? DATA.news : [];
-    newsList.innerHTML = "";
-    if (!news.length) {
-      newsList.appendChild(el("p", "empty", "오늘은 뉴스가 비어 있어요."));
-      return;
-    }
-
-    news.forEach(function (it) {
-      var row = el("button", "news-row");
-      row.type = "button";
-      if (it.tag) row.appendChild(el("span", "tag", it.tag));
-      row.appendChild(el("span", "nt", it.title || ""));
-      row.appendChild(el("span", "go", "누르면 읽기 →"));
-      row.setAttribute("aria-label", (it.title || "기사") + " — 누르면 읽기");
-      row.addEventListener("click", function () { openNews(it); });
-      newsList.appendChild(row);
-    });
-  }
 
   /* ================= 5. 오늘의 문제 ================= */
   var FALLBACK_QUIZ = [{
@@ -13493,7 +13300,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (typeof newsModal !== "undefined" && newsModal && !newsModal.hidden) { closeNews(); return; }
     if (typeof bookModal !== "undefined" && bookModal && !bookModal.hidden) { closeBook(); return; }
     if (mailModal && !mailModal.hidden) { closeMail(); return; }
     if (misModal && !misModal.hidden) closeMissions();
@@ -14298,7 +14104,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || !shelfOpenState) return;
     if (!bookModal.hidden) return;
-    if (typeof newsModal !== "undefined" && newsModal && !newsModal.hidden) return;
     showBoard(true);
   }, true);
 
@@ -18676,38 +18481,88 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   /* ---------- 📺 오늘의 추천 영상 (EBS 5개 시리즈 · data.json kidsVideos 우선) ---------- */
   var VIDEO_FALLBACK = [
     {
-      name: "지식채널e", channel: "EBS 지식채널e", icon: "🧠",
-      videos: [
-        { id: "CrfYmx25Q9s", title: "러닝의 과학 · 달리면 머리가 좋아진다고?", desc: "달리기가 몸과 머리에 어떤 도움을 주는지 다뤄요." },
-        { id: "BSApOCxaSyg", title: "걸으면 집중이 되살아나는 이유", desc: "걷기가 집중력을 되살리는 까닭을 풀어 줘요." }
+      "name": "지식채널e",
+      "channel": "EBS 지식채널e",
+      "icon": "🧠",
+      "videos": [
+        {
+          "id": "TY8B88Y4VWk",
+          "title": "반려동물이 ‘가족’처럼 느껴지는 과학적인 이유",
+          "desc": "반려동물과 사람이 특별한 유대를 맺는 까닭을 과학으로 살펴봐요."
+        },
+        {
+          "id": "zrUZb8o8Ik8",
+          "title": "소금이 바꾼 인류의 역사",
+          "desc": "소금이 만리장성과 르네상스, 김치까지 바꾼 이야기를 알아봐요."
+        }
       ]
     },
     {
-      name: "역사채널e", channel: "EBSCulture (EBS 교양)", icon: "🏯",
-      videos: [
-        { id: "e5c_FAF5MMo", title: "사도세자 죽음의 진실", desc: "사도세자의 죽음을 사료로 짚어 봐요." },
-        { id: "LNppFL9v99Q", title: "판옥선 · 이순신을 이긴 배", desc: "이순신 장군을 이긴 배는 어떤 배였을까요?" }
+      "name": "역사가 술술",
+      "channel": "EBS 키즈",
+      "icon": "🏯",
+      "videos": [
+        {
+          "id": "1LNZvJaOGf0",
+          "title": "역사가 술술 - 세종, 황희를 말하다",
+          "desc": "세종대왕과 황희 정승이 함께 나눈 이야기를 살펴봐요."
+        },
+        {
+          "id": "mLbJJHt1wJU",
+          "title": "역사가 술술 - 대한 독립을 위하여! 김구",
+          "desc": "조국 독립을 위해 힘쓴 김구 선생의 이야기를 알아봐요."
+        }
       ]
     },
     {
-      name: "3분 클립 · 과학", channel: "EBS 다큐 (클립뱅크)", icon: "🔬",
-      videos: [
-        { id: "rlmIfIoyiSM", title: "눈은 세상을 어떻게 볼까?", desc: "눈과 뇌가 세상을 보는 원리를 3분에 정리해요." },
-        { id: "DJD81xnJRIY", title: "원소와 원자 · 물질의 시작", desc: "원소와 원자가 무엇인지 물질의 시작부터 봐요." }
+      "name": "3분 클립 · 과학",
+      "channel": "EBS 컬렉션 - 사이언스",
+      "icon": "🔬",
+      "videos": [
+        {
+          "id": "f_rY_KlBzJI",
+          "title": "'한 컷의 과학' 마술 비법 공개! 알면 과학, 모르면 마술",
+          "desc": "마술처럼 보이는 착시와 속임수에 숨은 과학 원리를 알아봐요."
+        },
+        {
+          "id": "lENMgOWojDg",
+          "title": "'한 컷의 과학' 기생충 어디까지 알고 있니?",
+          "desc": "우리 몸과 자연에 사는 기생충에 대해 알아봐요."
+        }
       ]
     },
     {
-      name: "스쿨랜드 · 철학", channel: "EBS 키즈", icon: "💭",
-      videos: [
-        { id: "HnInw0eGQg8", title: "경험이 어떻게 지식이 될까?", desc: "경험이 지식이 되는 과정을 함께 생각해 봐요." },
-        { id: "_4qzhxSM6Us", title: "눈으로 본 것은 모두 진짜일까?", desc: "보이는 것이 모두 진짜인지 따져 보는 철학 이야기예요." }
+      "name": "EBS 어린 철학자",
+      "channel": "EBS 키즈",
+      "icon": "💭",
+      "videos": [
+        {
+          "id": "kwb5RxVu-cQ",
+          "title": "[책임 윤리] \"도장을 왜 찍어!\" vs \"시켜서 한 일이잖아\"",
+          "desc": "시키는 대로 한 일에도 책임이 따를까? 아이들이 직접 토론한 책임 윤리 이야기예요."
+        },
+        {
+          "id": "DEmsjTGsUg0",
+          "title": "[심리 철학] 꿈에 조상님이 불러준 숫자 \"3, 17, 32…\"",
+          "desc": "프로이트와 융, 뇌과학까지 모여 꿈은 대체 왜 꾸는지 풀어 봐요."
+        }
       ]
     },
     {
-      name: "헌법채널e", channel: "EBS 중학프리미엄 · 교육부", icon: "⚖️",
-      videos: [
-        { id: "iHivIZLhD3g", title: "01 법의 탄생", desc: "법이 왜, 어떻게 생겼는지 알아봐요." },
-        { id: "E4jm9U4x44Y", title: "02 민주주의 · 오늘도 우리는", desc: "민주주의가 우리 생활에 어떻게 살아 있는지 봐요." }
+      "name": "리틀팍스 5~6단계",
+      "channel": "리틀팍스 - 영어동화 세상",
+      "icon": "🦊",
+      "videos": [
+        {
+          "id": "ozD6RsSP3og",
+          "title": "에버그린 캠프 1-6편 | Camp Evergreen (5단계)",
+          "desc": "아이비의 좌충우돌 여름 캠프 이야기를 쉬운 영어동화로 이어서 봐요."
+        },
+        {
+          "id": "OUp4CoJgtrA",
+          "title": "크리스마스캐롤 1-3편 | A Christmas Carol (6단계)",
+          "desc": "유령과 함께하는 구두쇠 스크루지의 시간여행을 영어로 만나요."
+        }
       ]
     }
   ];
@@ -19037,7 +18892,6 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     renderWeekLabel();
     renderSchedule();
     renderNotices();
-    renderNews();
     renderQuiz();
     renderBooks();
     renderShelfView();
