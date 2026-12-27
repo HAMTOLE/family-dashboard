@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#E2EFEA">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="햄톨보드">
 <title>우리 가족 오늘의 보드</title>
 <style>
   :root {
@@ -18923,41 +18929,163 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
 
   boot();
 
-  (function fetchData() {
-    if (typeof fetch !== "function") return;
-    fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
+  /* ================= data.json 자동 갱신 (2026-12-27) =================
+     예전에는 페이지를 열 때 딱 한 번만 data.json 을 받아서, 탭을 켜 둔 채 다음 날
+     다시 열면 새 날씨·급식·알림장이 보이지 않았다.
+     · 보일 때(visibilitychange) · focus · online · 5분 타이머에서 다시 받아 온다.
+     · updatedAt 이 바뀌었거나 로컬 날짜(YYYY-MM-DD)가 바뀌었을 때만 화면을 다시 그린다.
+     · 팝업·입력 중(syncUserBusy)에는 깜빡임을 막기 위해 잠시 미뤄 두었다가 반영한다. */
+  var DATA_JSON_REFRESH_MS = 4 * 60 * 1000;   /* 이만큼 지났으면 다시 받아 본다 */
+  var DATA_JSON_INTERVAL_MS = 5 * 60 * 1000;  /* 탭을 켜 둔 동안 확인하는 간격 */
+  var dataJsonAt = 0;             /* 마지막 data.json 요청 시각(ms) */
+  var dataJsonBusy = false;       /* 요청 진행 중 */
+  var dataJsonLoaded = false;     /* 한 번이라도 data.json 을 받아 왔는지 */
+  var dataJsonDay = "";           /* 마지막으로 화면에 반영한 로컬 날짜 YYYY-MM-DD */
+  var dataJsonPending = null;     /* 팝업·입력 중이라 미뤄 둔 data.json { json, day } */
+  var dataJsonFlushTimer = 0;
+  var dataJsonWantAgain = false;  /* 요청 중에 수동 새로고침이 눌렸을 때 */
+
+  function applyDataJson(json, day, isFirst) {
+    var prevUpdatedAt = (DATA && DATA.updatedAt) || "";
+    var nextUpdatedAt = (json && json.updatedAt) || "";
+    var dayChanged = (day !== dataJsonDay);
+    if (!isFirst && !dayChanged && nextUpdatedAt === prevUpdatedAt) {
+      /* 바뀐 내용이 없으면 다시 그리지 않는다 */
+      dataJsonPending = null;
+      fetchState = "live";
+      renderUpdated();
+      return false;
+    }
+    DATA = mergeData(DEFAULT_DATA, json);
+    if (Array.isArray(json.shelfBooks) && json.shelfBooks.length) {
+      var loans = json.shelfBooks.filter(function (x) { return x && x.status === "loan"; });
+      /* 2026-12-15 — 대출이 하나도 없을 때도 빈 목록을 그대로 써서 옛 기본값(11월 대출 4권)이 되살아나지 않게 */
+      DATA.loanBooks = loans;
+      DATA.books = {
+        due: loans.length ? (((json.books && json.books.due) || (loans[0] && loans[0].due)) || "") : "",
+        items: []
+      };
+    }
+    reviews = loadReviews();
+    rebuildMailbox();
+    fetchState = "live";
+    dataJsonLoaded = true;
+    dataJsonDay = day;
+    dataJsonPending = null;
+    renderAll();
+    renderMail();
+    renderMailBadge();
+    renderDate();
+    if (studyDbView && !studyDbView.hidden) renderStudyDB();
+    mergeLiveNotion();
+    return true;
+  }
+
+  function flushPendingDataJson() {
+    if (!dataJsonPending) return true;
+    if (syncUserBusy()) return false;   /* 아직 팝업·입력 중 — 잠시 뒤에 다시 */
+    var p = dataJsonPending;
+    dataJsonPending = null;
+    applyDataJson(p.json, p.day, false);
+    return true;
+  }
+
+  function scheduleDataJsonFlush() {
+    if (dataJsonFlushTimer) return;
+    dataJsonFlushTimer = window.setTimeout(function () {
+      dataJsonFlushTimer = 0;
+      if (flushPendingDataJson()) return;
+      scheduleDataJsonFlush();
+    }, 1500);
+  }
+
+  function pullDataJson(isRefresh) {
+    if (typeof fetch !== "function") return Promise.resolve(false);
+    if (dataJsonBusy) { if (isRefresh) dataJsonWantAgain = true; return Promise.resolve(false); }
+    dataJsonBusy = true;
+    dataJsonAt = Date.now();
+    var day = isoDay(new Date());
+    function settle() {
+      dataJsonBusy = false;
+      if (dataJsonWantAgain) {
+        dataJsonWantAgain = false;
+        window.setTimeout(function () { maybeRefreshDataJson(true); }, 0);
+      }
+    }
+    return fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then(function (json) {
+        settle();
         if (!json || typeof json !== "object") throw new Error("형식이 올바르지 않음");
-        DATA = mergeData(DEFAULT_DATA, json);
-        if (Array.isArray(json.shelfBooks) && json.shelfBooks.length) {
-          var loans = json.shelfBooks.filter(function (x) { return x && x.status === "loan"; });
-          /* 2026-12-15 — 대출이 하나도 없을 때도 빈 목록을 그대로 써서 옛 기본값(11월 대출 4권)이 되살아나지 않게 */
-          DATA.loanBooks = loans;
-          DATA.books = {
-            due: loans.length ? (((json.books && json.books.due) || (loans[0] && loans[0].due)) || "") : "",
-            items: []
-          };
+        var first = !dataJsonLoaded;
+        if (!first && syncUserBusy()) {
+          /* 팝업·입력 중 — 바뀐 내용이 있을 때만 미뤄 두고, 끝나면 반영한다 */
+          var prevUpdatedAt = (DATA && DATA.updatedAt) || "";
+          var nextUpdatedAt = (json && json.updatedAt) || "";
+          if (day !== dataJsonDay || nextUpdatedAt !== prevUpdatedAt) {
+            dataJsonPending = { json: json, day: day };
+            scheduleDataJsonFlush();
+          }
+          return false;
         }
-        reviews = loadReviews();
-        rebuildMailbox();
-        fetchState = "live";
-        renderAll();
-        renderMail();
-        renderMailBadge();
-        renderDate();
-        if (studyDbView && !studyDbView.hidden) renderStudyDB();
-        mergeLiveNotion();
+        return applyDataJson(json, day, first);
       })
       .catch(function (err) {
-        fetchState = "failed";
-        renderUpdated();
-        mergeLiveNotion();
+        settle();
+        if (!dataJsonLoaded) {
+          /* 첫 로드 실패 — 예전처럼 기본값으로 보여 주고 '오프라인'을 표시한다 */
+          fetchState = "failed";
+          renderUpdated();
+          mergeLiveNotion();
+        }
         try { console.warn("data.json 을 불러오지 못해 기본값으로 표시합니다:", err && err.message); } catch (e) { /* 무시 */ }
+        return false;
       });
+  }
+
+  function maybeRefreshDataJson(force) {
+    if (dataJsonPending) { flushPendingDataJson(); return; }
+    if (typeof fetch !== "function") return;
+    if (dataJsonBusy) { if (force) dataJsonWantAgain = true; return; }
+    if (!force) {
+      var dayChanged = isoDay(new Date()) !== dataJsonDay;
+      if (!dayChanged && Date.now() - dataJsonAt < DATA_JSON_REFRESH_MS) return;
+    }
+    pullDataJson(true);
+  }
+
+  pullDataJson(false);   /* 첫 로드 */
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    maybeRefreshDataJson(false);
+  });
+  window.addEventListener("focus", function () { maybeRefreshDataJson(false); });
+  window.addEventListener("online", function () { maybeRefreshDataJson(false); });
+  window.setInterval(function () {
+    if (document.hidden) return;
+    maybeRefreshDataJson(false);
+  }, DATA_JSON_INTERVAL_MS);
+
+  /* 상단 갱신 시각 배지(#updatedAt)를 누르면 바로 새로고침 */
+  (function initUpdatedAtTap() {
+    var badge = document.getElementById("updatedAt");
+    if (!badge) return;
+    badge.style.cursor = "pointer";
+    badge.title = "눌러서 새로고침";
+    badge.setAttribute("role", "button");
+    badge.setAttribute("tabindex", "0");
+    function refreshNow() {
+      maybeRefreshDataJson(true);
+      try { syncPull(); } catch (err) { /* 무시 */ }
+    }
+    badge.addEventListener("click", refreshNow);
+    badge.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); refreshNow(); }
+    });
   })();
 
   /* ================= 📕 은호의 포켓몬 도감 (1025종) =================
@@ -22006,6 +22134,19 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   if (location.hash === "#studydb") v3ShowStudyDB(false);
 
 })();
+
+  /* ---------- 서비스 워커 등록 (2026-12-27 · 설치형 PWA) ----------
+     sw.js 는 네트워크 우선이라 옛 버전에 갇히지 않고, 오프라인일 때만 캐시를 쓴다. */
+  (function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    function doReg() {
+      try {
+        navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(function () { /* 무시 */ });
+      } catch (err) { /* 무시 */ }
+    }
+    if (document.readyState === "complete") doReg();
+    else window.addEventListener("load", doReg);
+  })();
 </script>
 </body>
 </html>
