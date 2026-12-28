@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E2EFEA">
+<meta name="theme-color" content="#B8C7E8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -2351,6 +2351,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
+    .snowfall { display: none !important; }
   }
   @media print {
     .tools, footer, .modal { display: none; }
@@ -3618,10 +3619,10 @@
   .dock-btn:active { transform: translateY(0) scale(.96); }
   .dock-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 10px; }
   .dock-btn.dk-shelf { --dc: #A0522D; }
-  .dock-btn.dk-kids { --dc: #2C8A0E; }
+  .dock-btn.dk-kids { --dc: #3B6EA5; }
   .dock-btn.dk-study { --dc: #B06A12; }
   [data-theme="dark"] .dock-btn.dk-shelf { --dc: #E0A97E; }
-  [data-theme="dark"] .dock-btn.dk-kids { --dc: #8ADE6A; }
+  [data-theme="dark"] .dock-btn.dk-kids { --dc: #8FB6E8; }
   [data-theme="dark"] .dock-btn.dk-study { --dc: #F0C070; }
 
   /* ---------- ✏️ 은호 학습 공간(#study) ---------- */
@@ -5185,7 +5186,7 @@
     --g-sky: #75A8D8;
     --g-ok: #77BD78;
     --g-acc: #F2B85C;
-    --g-grass: #9BD88A;
+    --g-grass: #8FAAD8;
     --g-text: #2E3B4C;
     --g-soft: #5C6F86;
     --g-faint: #8598AD;
@@ -5203,7 +5204,7 @@
     --g-sky: #79A6D2;
     --g-ok: #5FA568;
     --g-acc: #D8A45A;
-    --g-grass: #33503D;
+    --g-grass: #3E5378;
     --g-text: #EEF3FA;
     --g-soft: #B7C5D6;
     --g-faint: #8DA0B6;
@@ -5213,21 +5214,21 @@
 
   /* ---------- 마을이 비치는 바탕 ---------- */
   body, [data-theme="dark"] body {
-    background-color: #9BD88A;
-    background-image: radial-gradient(circle at 50% 50%, rgba(28, 56, 28, .10) 1px, transparent 1.6px);
+    background-color: #B8C7E8;
+    background-image: radial-gradient(circle at 50% 50%, rgba(58, 78, 126, .10) 1px, transparent 1.6px);
     background-size: 12px 12px;
     background-attachment: fixed;
   }
-  [data-theme="dark"] body { background-color: #0A1119; }
+  [data-theme="dark"] body { background-color: #0E1524; }
 
   .board {
     max-width: 1400px;
-    background-image: url("assets/gba-town-bg.png");
+    background-image: url("assets/gba-town-winter-bg.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     border-radius: 14px;
-    box-shadow: 0 0 0 3px rgba(34, 48, 63, .42), 0 16px 32px rgba(20, 44, 26, .26);
+    box-shadow: 0 0 0 3px rgba(34, 48, 63, .42), 0 16px 32px rgba(28, 38, 70, .28);
     padding-left: clamp(8px, .95vw, 14px);
     padding-right: clamp(8px, .95vw, 14px);
     padding-top: max(clamp(8px, .95vw, 14px), env(safe-area-inset-top));
@@ -5235,9 +5236,37 @@
     gap: clamp(7px, .8vw, 11px);
   }
   [data-theme="dark"] .board {
-    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-bg.png");
+    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-winter-bg.png");
     box-shadow: 0 0 0 3px rgba(0, 0, 0, .5), 0 16px 32px rgba(0, 0, 0, .45);
   }
+
+  /* ---------- ❄️ 겨울 해질녘: 외곽에 은은하게 떨어지는 미세 픽셀 눈송이 (2026-12-28) ----------
+     10개뿐인 2~3px 픽셀 눈송이 · pointer-events:none · 떨어지는 움직임은 기존 m2Fall(위→아래) 재사용 ·
+     애니메이션 줄이기 설정은 위 prefers-reduced-motion 규칙이 함께 끈다. */
+  .snowfall {
+    position: fixed; inset: 0; z-index: 40;
+    pointer-events: none; overflow: hidden;
+    display: block;
+  }
+  .snowfall i {
+    position: absolute; top: -14%; left: var(--x, 50%);
+    width: var(--s, 3px); height: var(--s, 3px);
+    background: rgba(255, 255, 255, .62);
+    box-shadow: 1px 1px 0 rgba(108, 132, 186, .22);
+    opacity: 0; --rot: 0deg;
+    animation-name: m2Fall; animation-timing-function: linear; animation-iteration-count: infinite;
+    animation-duration: var(--d, 26s); animation-delay: var(--dl, 0s);
+  }
+  .snowfall i:nth-child(1)  { --x: 1.2%;  --s: 3px; --d: 27s; --dl: -4s; }
+  .snowfall i:nth-child(2)  { --x: 3.4%;  --s: 2px; --d: 33s; --dl: -19s; }
+  .snowfall i:nth-child(3)  { --x: 6.2%;  --s: 2px; --d: 23s; --dl: -9s; }
+  .snowfall i:nth-child(4)  { --x: 10.5%; --s: 3px; --d: 31s; --dl: -25s; }
+  .snowfall i:nth-child(5)  { --x: 89.5%; --s: 2px; --d: 29s; --dl: -13s; }
+  .snowfall i:nth-child(6)  { --x: 93.6%; --s: 3px; --d: 24s; --dl: -2s; }
+  .snowfall i:nth-child(7)  { --x: 96.5%; --s: 2px; --d: 34s; --dl: -21s; }
+  .snowfall i:nth-child(8)  { --x: 98.6%; --s: 3px; --d: 26s; --dl: -11s; }
+  .snowfall i:nth-child(9)  { --x: 22%;   --s: 2px; --d: 37s; --dl: -30s; }
+  .snowfall i:nth-child(10) { --x: 78%;   --s: 2px; --d: 35s; --dl: -7s; }
   .board-main { gap: clamp(7px, .85vw, 11px); }
   .board .grid { gap: clamp(10px, 1.25vw, 16px); }
 
@@ -5277,7 +5306,7 @@
   }
   [data-theme="dark"] .hdp-left {
     background: linear-gradient(180deg, #38455C 0%, #2B3547 100%);
-    border-left-color: #4E7A4C;
+    border-left-color: #5C7AA8;
   }
   .hdp-date {
     color: var(--g-text);
@@ -5850,40 +5879,66 @@
   }
   .modal .news, .modal .news-head { background: var(--g-cream); border-color: var(--g-line); }
 
-  /* ---------- 전용 화면(은호)은 마을 배경 위에 잠시 덮는다 ---------- */
+  /* ---------- 전용 화면(은호)도 겨울 해질녘 마을 배경 위에 카드를 올린다 ---------- */
   body.view-kids .board {
-    background-image: none;
-    background-color: var(--bg);
+    background-color: #B8C7E8;
+    background-image: url("assets/gba-town-winter-bg.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     box-shadow: none;
   }
-  /* 책장 화면의 바깥 여백은 메인과 같은 숲 도트 배경 (은비 님: "책장 바깥만 숲 배경") */
+  [data-theme="dark"] body.view-kids .board {
+    background-color: #0E1524;
+    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-winter-bg.png");
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+  }
+  body.view-kids .kids-top .ktitle {
+    color: #24364E;
+    background: rgba(255, 252, 238, .90);
+    border-radius: 9px;
+    padding: 1px 9px 2px 7px;
+    box-shadow: 2px 2px 0 rgba(33, 37, 41, .22);
+  }
+  body.view-kids .kids-top .ksub {
+    color: #3B4F6E;
+    background: rgba(255, 252, 238, .84);
+    border-radius: 7px;
+    padding: 2px 7px;
+    box-shadow: 1px 1px 0 rgba(33, 37, 41, .16);
+  }
+  [data-theme="dark"] body.view-kids .kids-top .ktitle { color: #F2EEE3; background: rgba(24, 32, 44, .86); box-shadow: 2px 2px 0 rgba(0, 0, 0, .45); }
+  [data-theme="dark"] body.view-kids .kids-top .ksub { color: #C3D0E2; background: rgba(24, 32, 44, .78); box-shadow: 1px 1px 0 rgba(0, 0, 0, .4); }
+  /* 책장 화면의 바깥 여백은 메인과 같은 겨울 해질녘 도트 배경 (은비 님: "책장 바깥만 숲 배경") */
   body.view-shelf .board {
     box-shadow: none;
-    background-color: #9BD88A;
-    background-image: url("assets/gba-town-bg.png");
+    background-color: #B8C7E8;
+    background-image: url("assets/gba-town-winter-bg.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
   }
   [data-theme="dark"] body.view-shelf .board {
-    background-color: #0A1119;
-    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-bg.png");
+    background-color: #0E1524;
+    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-winter-bg.png");
     background-size: cover, cover;
     background-position: center, center;
     background-repeat: no-repeat, no-repeat;
   }
-  /* 학습 공간은 마을 배경을 그대로 깔고 그 위에 퀘스트 카드를 올린다 */
+  /* 학습 공간은 겨울 마을 배경을 그대로 깔고 그 위에 퀘스트 카드를 올린다 */
   body.view-study .board {
     box-shadow: none;
-    background-color: #9BD88A;
-    background-image: url("assets/gba-town-bg.png");
+    background-color: #B8C7E8;
+    background-image: url("assets/gba-town-winter-bg.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
   }
   [data-theme="dark"] body.view-study .board {
-    background-color: #0A1119;
-    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-bg.png");
+    background-color: #0E1524;
+    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-winter-bg.png");
   }
 
   /* ---------- 큰 화면(1920×1080)에서도 배경이 카드 뒤로 ---------- */
@@ -6597,13 +6652,13 @@
   body.view-dex .dock { display: none; }
   body.view-dex .board {
     box-shadow: none;
-    background-color: #9BD88A;
-    background-image: url("assets/gba-town-bg.png");
+    background-color: #B8C7E8;
+    background-image: url("assets/gba-town-winter-bg.png");
     background-size: cover; background-position: center; background-repeat: no-repeat;
   }
   [data-theme="dark"] body.view-dex .board {
-    background-color: #0A1119;
-    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-bg.png");
+    background-color: #0E1524;
+    background-image: linear-gradient(rgba(8, 14, 24, .60), rgba(10, 18, 30, .72)), url("assets/gba-town-winter-bg.png");
     background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
   }
   .dexview {
@@ -8555,8 +8610,10 @@ body.view-shelf .dock { display: flex !important; order: 2; }
 .studydbview[hidden] { display: none; }
 body.view-studydb .board-main { display: none; }
 body.view-studydb .board {
-  background-image: url("assets/gba-town-bg.png");
+  background-image: url("assets/gba-town-winter-bg.png");
 }
+body.view-studydb .board .study-top h1 { text-shadow: 0 2px 0 rgba(34, 48, 63, .78), 0 0 12px rgba(34, 48, 63, .55); }
+body.view-study .study-top h1 { text-shadow: 0 2px 0 rgba(34, 48, 63, .78), 0 0 12px rgba(34, 48, 63, .55); }
 .studydbview .study-top h1 {
   color: #FFFFFF;
   text-shadow: 0 2px 0 rgba(34, 48, 63, .6), 0 0 14px rgba(34, 48, 63, .45);
@@ -9033,6 +9090,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
 </style>
 </head>
 <body>
+<div class="snowfall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="board">
 
   <div class="board-main">
