@@ -5562,6 +5562,8 @@
   [data-theme="dark"] .board .chk[aria-pressed="true"] { background: #2F4A39; }
   [data-theme="dark"] .board .chk[aria-pressed="true"] .txt { color: #DCF2D6; }
   [data-theme="dark"] .board .chk .box { background: #F2F7FD; }
+  /* 다크 모드에서 체크된 상자가 위 흰 배경 규칙에 덮여 흰 ✓가 안 보이던 버그 수정 (전역) */
+  [data-theme="dark"] .board .chk[aria-pressed="true"] .box { background: #5FA568; border-color: var(--g-line); color: #FFFFFF; }
 
   /* 진행률 = HP 바 */
   .board .notice-card .todos { flex: 0 1 auto; }
@@ -9087,6 +9089,43 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
   .board .dock { order: 9; }
 }
 
+/* ===== 🎯 은호 겨울방학 목표 카드 (2026-12-30 ~ 2027-02-28 한시 표시) =====
+   겨울방학 동안 '학교알림장 & 학교점심' 카드 자리에 대신 보이는 카드.
+   학교알림장 DOM·로직은 그대로 두고 hidden 토글만 한다. */
+  .board .card[hidden] { display: none !important; }
+  .board .goal-card .card-head h2 { letter-spacing: -.03em; }
+  .board .goal-card .card-head .emoji { font-size: .96em; line-height: 1; }
+  .board .goal-card .goal-list {
+    flex: 1 1 auto; min-height: 0; padding-right: 2px; gap: 2px;
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .board .goal-card .goal-list > li { display: flex; flex: 1 1 auto; min-height: 0; }
+  .board .goal-card .goal-list .chk {
+    flex: 1 1 auto; width: 100%; align-items: center; gap: 9px;
+    padding: 5px 10px; min-height: 44px; border-radius: 7px;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, .36);
+  }
+  .board .goal-card .goal-list .chk .box {
+    width: 21px; height: 21px; font-size: .86rem; border-radius: 3px; margin-top: 0;
+  }
+  .board .goal-card .goal-list .chk .txt {
+    flex: 1 1 auto; min-width: 0;
+    font-size: clamp(.86rem, .92vw, .92rem); font-weight: 750; line-height: 1.27;
+    letter-spacing: -.02em; text-wrap: balance;
+  }
+  .board .goal-card .goal-list .chk[aria-pressed="true"] {
+    background: rgba(95, 165, 104, .20) !important;
+    border: 0 !important; border-radius: 7px !important;
+    box-shadow: inset 0 0 0 1.5px rgba(111, 176, 111, .55) !important;
+  }
+  .board .goal-card .goal-list .chk[aria-pressed="true"] .box {
+    background: #5FA568 !important; border-color: var(--g-line) !important; color: #FFFFFF !important;
+  }
+  .board .goal-card .goal-list .chk[aria-pressed="true"] .txt { opacity: .92; }
+  .board .goal-card .todo-prog { flex: 1 1 auto; }
+  .board .goal-card .todo-prog::before { content: "달성률"; letter-spacing: -.02em; }
+  .board .goal-card .notice-foot { padding-top: 1px; }
+
 </style>
 </head>
 <body>
@@ -9164,7 +9203,7 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     </section>
 
     <!-- 2. 학교알림장 + 학교점심 -->
-    <section class="card notice-card" data-mark="🍱" aria-labelledby="noticeTitle">
+    <section class="card notice-card" id="noticeCard" data-mark="🍱" aria-labelledby="noticeTitle">
       <div class="card-head">
         <h2 id="noticeTitle"><span class="emoji" data-px="notice" aria-hidden="true"></span> 학교알림장 <span class="amp">&</span> <span class="emoji" data-px="lunch" aria-hidden="true"></span> 학교점심</h2>
         <span class="hint">눌러서 완료 체크</span>
@@ -9186,6 +9225,22 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
           </span>
         </div>
         <ul class="menu" id="lunchMenu"></ul>
+      </div>
+    </section>
+
+    <!-- 2-b. 🎯 은호 겨울방학 목표 (2026-12-30 ~ 2027-02-28 동안 위 학교알림장 카드 자리에 표시, 3-1부터 자동 원복) -->
+    <section class="card notice-card goal-card" id="goalCard" data-mark="🎯" aria-labelledby="goalTitle" hidden>
+      <div class="card-head">
+        <h2 id="goalTitle"><span class="emoji" aria-hidden="true">🎯</span> 은호 겨울방학 목표</h2>
+        <span class="hint">눌러서 완료 체크</span>
+      </div>
+      <ul class="todos scroll goal-list" id="goalList" role="list" aria-label="겨울방학 목표 5개"></ul>
+      <div class="notice-foot">
+        <span class="todo-prog">
+          <span class="bar" aria-hidden="true"><i id="goalBar"></i></span>
+          <span class="count" id="goalCount">0 / 5 달성</span>
+        </span>
+        <button class="mini" id="goalReset" type="button">초기화</button>
       </div>
     </section>
 
@@ -22172,12 +22227,101 @@ body.view-studydb .dbk-grid[data-tab="all"] { align-content: start; row-gap: 14p
     } catch (err) { /* 무시 */ }
   })();
 
+  /* ================= 🎯 은호 겨울방학 목표 (2026-12-30 ~ 2027-02-28) =================
+     12-30 종업식부터 2027-02-28까지는 '학교알림장 & 학교점심' 카드 자리에 겨울방학 목표 카드를 보여 주고,
+     3-1부터는 기존 학교알림장 카드로 자동 원복한다(KST 날짜 기준).
+     체크 상태는 이 기기 localStorage(familyBoard.winterGoals2026)에만 저장 — 기존 키는 건드리지 않는다. */
+  var WINTER_GOALS_KEY = "familyBoard.winterGoals2026";
+  var WINTER_GOAL_START = 20261230;   /* KST YYYYMMDD 포함 시작 */
+  var WINTER_GOAL_END = 20270228;     /* KST YYYYMMDD 포함 끝 */
+  var WINTER_GOALS = [
+    { id: "books10", text: "📚 책 10권 읽고 한줄평" },
+    { id: "math61", text: "📐 6-1 수학 한바퀴 돌리기" },
+    { id: "news", text: "📰 화목 햄톨일보 · 금요일 영어신문 읽기" },
+    { id: "morning_room", text: "⏰ 스스로 일어나고 내방 정리하기" },
+    { id: "bowling", text: "🎳 볼링 퍼펙트 달성하기" }
+  ];
+  var winterGoalState = { done: {} };
+  var goalCardEl = document.getElementById("goalCard");
+  var noticeCardEl = document.getElementById("noticeCard");
+  var goalListEl = document.getElementById("goalList");
+  var goalBarEl = document.getElementById("goalBar");
+  var goalCountEl = document.getElementById("goalCount");
+  var goalResetEl = document.getElementById("goalReset");
+
+  /* 기기 시간대와 상관없이 한국(KST = UTC+9) 날짜를 YYYYMMDD 숫자로 */
+  function kstYmd(now) {
+    var d = new Date((now ? now.getTime() : Date.now()) + 9 * 3600 * 1000);
+    return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  }
+  function winterGoalSeason() {
+    var ymd = kstYmd();
+    return ymd >= WINTER_GOAL_START && ymd <= WINTER_GOAL_END;
+  }
+  function applyWinterGoalSeason() {
+    var on = winterGoalSeason();
+    if (noticeCardEl) noticeCardEl.hidden = on;
+    if (goalCardEl) goalCardEl.hidden = !on;
+    return on;
+  }
+  function loadWinterGoals() {
+    var st = null;
+    var raw = load(WINTER_GOALS_KEY);
+    if (raw) { try { st = JSON.parse(raw); } catch (err) { st = null; } }
+    winterGoalState = { done: {} };
+    WINTER_GOALS.forEach(function (g) {
+      winterGoalState.done[g.id] = !!(st && st.done && typeof st.done === "object" && st.done[g.id] === true);
+    });
+  }
+  function saveWinterGoals() {
+    save(WINTER_GOALS_KEY, JSON.stringify({ done: winterGoalState.done }));
+  }
+  function renderWinterGoals() {
+    if (!goalListEl) return;
+    goalListEl.innerHTML = "";
+    WINTER_GOALS.forEach(function (g) {
+      var li = el("li");
+      var btn = el("button", "chk");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", winterGoalState.done[g.id] === true ? "true" : "false");
+      var box = el("span", "box", "✓");
+      box.setAttribute("aria-hidden", "true");
+      btn.appendChild(box);
+      btn.appendChild(el("span", "txt", g.text));
+      btn.addEventListener("click", function () {
+        winterGoalState.done[g.id] = winterGoalState.done[g.id] !== true;
+        saveWinterGoals();
+        renderWinterGoals();
+      });
+      li.appendChild(btn);
+      goalListEl.appendChild(li);
+    });
+    var n = WINTER_GOALS.filter(function (g) { return winterGoalState.done[g.id] === true; }).length;
+    if (goalCountEl) {
+      goalCountEl.textContent = n + " / " + WINTER_GOALS.length + " 달성";
+      goalCountEl.className = "count" + (n === WINTER_GOALS.length ? " all" : "");
+    }
+    if (goalBarEl) goalBarEl.style.width = Math.round((n / WINTER_GOALS.length) * 100) + "%";
+  }
+  if (goalResetEl) {
+    goalResetEl.addEventListener("click", function () {
+      if (!window.confirm("겨울방학 목표 체크를 모두 지울까요?")) return;
+      WINTER_GOALS.forEach(function (g) { winterGoalState.done[g.id] = false; });
+      saveWinterGoals();
+      renderWinterGoals();
+    });
+  }
+  loadWinterGoals();
+  applyWinterGoalSeason();
+  renderWinterGoals();
+
   /* =====================================================================
      6. 첫 그리기
      ===================================================================== */
   var v3RenderAll0 = renderAll;
   renderAll = function () {
     v3RenderAll0.apply(null, arguments);
+    applyWinterGoalSeason();
     if (studyDbView && !studyDbView.hidden) renderStudyDB();
   };
 

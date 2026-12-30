@@ -1,10 +1,10 @@
-/* 햄톨보드 서비스 워커 (2026-12-28 · 겨울 해질녘 테마 v2)
+/* 햄톨보드 서비스 워커 (2026-12-30 · 겨울방학 목표 카드 v3)
    - 목표: 주소창 없는 설치형 앱(PWA)으로 쓸 수 있게 하면서, 절대 옛 버전에 갇히지 않게.
    - 전략: 같은 출처(same-origin) GET → 네트워크 우선, 오프라인일 때만 캐시 폴백.
    - data.json · cache:"no-store" 요청 · ?t= 캐시 방지 쿼리 · Worker API · 외부 API 는
      가로채지 않고 브라우저가 그대로 네트워크로 보내게 둔다 (항상 최신). */
 
-var CACHE_NAME = "hamtol-board-v2";
+var CACHE_NAME = "hamtol-board-v3";
 var SHELL = [
   "./",
   "./index.html",
